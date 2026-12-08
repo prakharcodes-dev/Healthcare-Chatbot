@@ -41,10 +41,10 @@ class ChatRepository:
         return ChatMessage.query.filter_by(session_id=session_id).order_by(ChatMessage.timestamp).all()
 
     def get_recent_sessions(self, user_id, limit=10):
-        return ChatSession.query.filter_by(user_id=user_id).order_by(ChatSession.start_time.desc()).limit(limit).all()
+        return ChatSession.query.filter_by(user_id=user_id).order_by(ChatSession.start_time.desc()).limit(max(1, min(limit, 100))).all()
 
     def get_session_messages_limited(self, session_id, limit):
-        return ChatMessage.query.filter_by(session_id=session_id).order_by(ChatMessage.timestamp).limit(limit).all()
+        return ChatMessage.query.filter_by(session_id=session_id).order_by(ChatMessage.timestamp).limit(max(1, min(limit, 500))).all()
 
     def get_analytics_data(self, since):
         total_sessions = ChatSession.query.filter(ChatSession.start_time >= since).count()
@@ -54,12 +54,13 @@ class ChatRepository:
         return total_sessions, total_messages, popular, [s.symptoms_input for s in searches if s.symptoms_input]
 
     def get_personalized_data(self, user_id, limit=20):
-        sessions = ChatSession.query.filter_by(user_id=user_id).all()
-        session_ids = [row.session_id for row in sessions]
-        searches = []
-        if session_ids:
-            searches = DiseaseSearch.query.filter(
-                DiseaseSearch.session_id.in_(session_ids)
-            ).order_by(DiseaseSearch.search_time.desc()).limit(limit).all()
+        searches = (
+            DiseaseSearch.query
+            .join(ChatSession, DiseaseSearch.session_id == ChatSession.session_id)
+            .filter(ChatSession.user_id == user_id)
+            .order_by(DiseaseSearch.search_time.desc())
+            .limit(max(1, min(limit, 100)))
+            .all()
+        )
         profile = UserHealthProfile.query.filter_by(user_id=user_id).first()
         return searches, profile

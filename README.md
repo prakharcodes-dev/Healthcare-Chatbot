@@ -8,14 +8,14 @@
 
 > 🌐 **Live Demo URL:** [https://healthcare-chatbot-1-ynxb.onrender.com](https://healthcare-chatbot-1-ynxb.onrender.com)
 
-MedVitals AI is an advanced, responsive healthcare chatbot designed to help users identify potential medical conditions based on their symptoms, explore comprehensive medical knowledge, and track vital health trends over time. The application features an extensive dataset of **727 condition records (702 distinct condition names)**, intelligent typo-tolerant symptom search, structured 5-section chat responses, interactive 6-pillar disease detail modals, health trend tracking with clinical feedback, and an audio-visual medication reminder system.
+MedVitals AI is a responsive healthcare chatbot with symptom-overlap search, structured chat responses, disease-detail views, health trend tracking, and medication reminders. The application loads **709 normalized catalog records (702 distinct names)** derived from 727 source records. Catalog content has not been independently medically verified; symptom-overlap scores are not diagnostic probabilities.
 
 ---
 
 ## ✨ Key Features
 
 ### 🧠 1. Better Medical Knowledge Search & Interactive Disease Modals
-- **6-Pillar Medical Knowledge Engine**: Condition profiles are normalized for six information areas (some details are general when the source record does not provide condition-specific data):
+- **Disease detail catalog**: Where source data exists, profiles can include these information areas. Missing fields remain empty instead of being generated:
   1. 🩺 **Symptoms:** Complete list of associated medical symptoms
   2. 🧬 **Causes:** Underlying biological, pathogen, genetic, or environmental etiologies
   3. ⚠️ **Risk Factors:** Predisposing factors (age, family history, lifestyle, immune status)
@@ -23,7 +23,7 @@ MedVitals AI is an advanced, responsive healthcare chatbot designed to help user
   5. 💊 **General Treatment Information:** Medications & recommended care protocols
   6. 👨‍⚕️ **When to Seek Medical Care:** Clinical thresholds for consulting a physician or specialist
 - **Dedicated Medical Knowledge Base Tab**: Interactive search box and category filtering (Respiratory, Cardiovascular, Bacterial, Viral, Endocrine, Neurological, Gastrointestinal, Dermatological, Autoimmune, Nephrology, Rheumatology, Hematology, Ophthalmological, Oncological, Orthopedic).
-- **1-Click Interactive Disease Details Modal**: Clicking on any condition chip (e.g. *Dengue Hemorrhagic Fever*, *Addison's Disease*, *Glaucoma*, *Ankylosing Spondylitis*, etc.) opens a modal displaying its complete 6-pillar medical profile. Supports closing via `×` button, "Close" button, backdrop click, or the `ESC` key.
+- **1-Click Interactive Disease Details Modal**: Clicking a condition opens its available source fields and an unverified-content notice. Supports closing via `×` button, "Close" button, backdrop click, or the `ESC` key.
 
 ### 📊 2. Health Trend Tracking & Reassuring Clinical Assessment
 - **Vital Metric Logging**: Record key health metrics over time:
@@ -101,21 +101,23 @@ Instead of plain text outputs, every symptom check response is formatted into 5 
 
 ## 📊 Symptom Matcher — Evaluation Results
 
-The matcher was evaluated against **60 test cases** drawn from the live dataset (`data/diseases.json`), covering three difficulty levels:
+The matcher was evaluated against **60 test cases** using the cleaned catalog and the same symptom-assessment pipeline as the Flask route. The prior README benchmark used the original catalog and a different scoring path, so the results are not directly comparable.
 
 | Metric | Score | Hits / 60 |
 |--------|-------|-----------|
-| **Top-1 Accuracy** | **65.0%** | 39 / 60 |
-| **Top-3 Accuracy** | **81.7%** | 49 / 60 |
-| **Top-5 Accuracy** | **83.3%** | 50 / 60 |
+| **Top-1 Accuracy** | **63.3%** | 38 / 60 |
+| **Top-3 Accuracy** | **78.3%** | 47 / 60 |
+| **Top-5 Accuracy** | **78.3%** | 47 / 60 |
 
 ### Breakdown by Test Type
 
 | Type | n | Top-1 | Top-3 | Top-5 |
 |------|---|-------|-------|-------|
-| Exact symptoms (3–5 of disease's own symptoms) | 40 | 77.5% | 92.5% | 92.5% |
+| Exact symptoms (3–5 of disease's own symptoms) | 40 | 75.0% | 87.5% | 87.5% |
 | Partial symptoms (only first 2 of N symptoms) | 10 | 30.0% | 50.0% | 50.0% |
-| Typo symptoms (1 symptom with a character-level typo) | 10 | 50.0% | 70.0% | 80.0% |
+| Typo symptoms (1 symptom with a character-level typo) | 10 | 50.0% | 70.0% | 70.0% |
+
+The current 60-case evaluation still has 13 cases outside the top five. This dataset check does not establish clinical accuracy.
 
 > Full per-case results, worst failures, and methodology: [`evaluation/results.md`](evaluation/results.md)
 
@@ -128,11 +130,11 @@ The backend is a Flask modular monolith. HTTP routes live in `backend/routes.py`
 ```
 HEALTHCARE CHATBOT/
 ├── backend/                  # Flask backend package
-│   ├── __init__.py           # App factory, service init & 6-pillar disease normalizer
+│   ├── __init__.py           # App factory, cleaned dataset loader & service wiring
 │   ├── config.py             # App configurations & database bindings
 │   ├── extensions.py         # SQLAlchemy & Background Scheduler shares
 │   ├── history.py            # Chat session loggers & analytics managers
-│   ├── matcher.py            # Token-level fuzzy symptom matcher & vector engine
+│   ├── matcher.py            # Phrase matcher with query and disease coverage scoring
 │   ├── models.py             # Database schemas (User, Sessions, HealthLog, Notifications)
 │   ├── notifications.py      # Job scheduling and notification delivery
 │   ├── routes.py             # HTTP routes (API behavior)
@@ -143,7 +145,11 @@ HEALTHCARE CHATBOT/
 ├── migrations/               # Explicit SQL migrations (never auto-applied)
 ├── tests/unit/               # Unit tests for pure assessment logic
 ├── data/                     # Data storage
-│   └── diseases.json         # Dataset containing 727 condition records (702 distinct names)
+│   ├── diseases.cleaned.json # Versioned, normalized 709-record application catalog
+│   ├── diseases.json         # Preserved 727-record source catalog
+│   └── diseases.original.backup.json # Byte-for-byte source backup
+├── tools/                    # Reproducible catalog cleaning utility
+├── DATASET_CLEANING_REPORT.md # Cleaning, integration and test report
 ├── evaluation/               # Matcher evaluation framework (new-features branch)
 │   ├── evaluate.py           # Evaluation runner — top-1/3/5 accuracy & failure analysis
 │   ├── test_cases.json       # 60 test cases (exact / partial / typo)
@@ -156,14 +162,12 @@ HEALTHCARE CHATBOT/
 │   │       └── main.js       # Chat response renderer, Knowledge base search, Health Trends Canvas chart
 │   └── templates/
 │       └── index.html        # HTML structure with chat, knowledge, trends & modal views
-├── instance/                 # Local data directory
-│   └── healthcare_chatbot.db # SQLite database
+├── instance/                 # Generated local data directory (git-ignored)
+│   └── healthcare_chatbot.db # Created at runtime when the app starts
 ├── run.py                    # Server entrypoint
 ├── Dockerfile                # Container startup; single web worker for scheduler safety
 ├── requirements.txt          # Python dependencies
 └── README.md                 # Project guide and deployment constraints
-├── requirements.txt          # Python dependencies
-└── README.md                 # Project documentation
 ```
 
 ---
@@ -171,7 +175,7 @@ HEALTHCARE CHATBOT/
 ## 🚀 Installation & Running
 
 ### 1. Prerequisites
-Make sure you have **Python 3.8+** installed.
+Make sure you have **Python 3.9+** installed.
 
 ### 2. Install Dependencies
 Install all required Python libraries:
@@ -185,7 +189,7 @@ Start the Flask development server:
 python run.py
 ```
 Upon startup:
-- The backend loads **727 condition records (702 distinct condition names)** from `data/diseases.json` and normalizes all 6 medical pillars.
+- The backend loads **709 normalized records (702 names)** from `data/diseases.cleaned.json`. Original source records and transformation provenance are retained in the cleaned catalog and a byte-for-byte backup.
 - The SQLite database tables (including `HealthLog`) are created automatically if they do not exist.
 - A background scheduler and reminder engine are initialized.
 
@@ -195,7 +199,7 @@ Upon startup:
 - Production startup requires a strong `SECRET_KEY` environment variable. Set `APP_ENV=production`; the Docker image sets this by default. `CORS_ORIGINS` is an optional comma-separated allow-list for separately hosted frontends; same-origin hosting needs no CORS configuration.
 - The in-process APScheduler is enabled by default (`ENABLE_SCHEDULER=false` disables it). Docker uses one Gunicorn worker because multiple web workers or replicas would each run a scheduler and could send duplicate reminders. A production multi-instance deployment needs a dedicated scheduler/worker and distributed job claiming before scaling horizontally.
 - This project currently has no authentication or authorization flow. API endpoints that accept or default a `user_id` cannot prove ownership, and history, notification, and health-log records must be treated as accessible to anyone who can reach the API. Do not use it for private or real patient data until authenticated identity, per-user authorization, request protections, and an operational database backup/retention plan are implemented.
-- Symptom match percentages are heuristic similarity scores, not probabilities or diagnoses. Dataset content and general health guidance require clinical review before patient-facing clinical use.
+- Symptom overlap scores are heuristic values, not probabilities or diagnoses. Medical catalog content is marked unverified; condition-specific treatments are not generated from symptom matches. Independent clinical review is required before patient-facing clinical use.
 - Your default web browser automatically opens to `http://127.0.0.1:5000`.
 
 ---

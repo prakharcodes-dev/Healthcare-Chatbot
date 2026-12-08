@@ -24,14 +24,20 @@ class HealthLogRepository:
             query = query.limit(limit)
         return query.all()
 
+    def count_for_user(self, user_id, metric_type=None):
+        query = HealthLog.query.filter_by(user_id=user_id)
+        if metric_type:
+            query = query.filter_by(metric_type=metric_type)
+        return query.count()
+
     def latest_for_user(self, user_id, metric_type, limit=2):
         return HealthLog.query.filter_by(user_id=user_id, metric_type=metric_type).order_by(HealthLog.timestamp.desc()).limit(limit).all()
 
+    def get(self, log_id):
+        return db.session.get(HealthLog, log_id)
+
     def get_for_user(self, log_id, user_id):
         return HealthLog.query.filter_by(id=log_id, user_id=user_id).first()
-
-    def get(self, log_id):
-        return HealthLog.query.get(log_id)
 
     def delete(self, entry):
         try:

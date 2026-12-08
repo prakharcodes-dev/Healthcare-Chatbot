@@ -22,22 +22,24 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from backend.matcher import EnhancedDiseaseMatcher
-from backend.utils import clean_symptoms
+from backend.services.symptom_assessment import SymptomAssessmentService
 
 # ── Paths ──────────────────────────────────────────────────────────────────
 BASE      = os.path.dirname(os.path.abspath(__file__))
-DATA_PATH = os.path.join(ROOT, "data", "diseases.json")
+DATA_PATH = os.path.join(ROOT, "data", "diseases.cleaned.json")
 TEST_PATH = os.path.join(BASE, "test_cases.json")
 RESULTS_PATH = os.path.join(BASE, "results.md")
 
 # ── Load data ──────────────────────────────────────────────────────────────
 with open(DATA_PATH, encoding="utf-8") as f:
-    diseases = json.load(f)
+    catalog = json.load(f)
+    diseases = catalog["records"]
 
 with open(TEST_PATH, encoding="utf-8") as f:
     test_cases = json.load(f)
 
 matcher = EnhancedDiseaseMatcher(diseases)
+assessment_service = SymptomAssessmentService()
 
 # (known_symptoms list kept for reference — clean_symptoms takes just text)
 
@@ -50,14 +52,12 @@ for tc in test_cases:
     expected = tc["expected_disease"]
     raw_input = tc["input_symptoms"]   # list of symptom strings
 
-    # Join into a phrase so clean_symptoms can tokenise it
+    # Run the same parsing and duplicate-name aggregation as the Flask route.
     input_text = ", ".join(raw_input)
 
-    cleaned = clean_symptoms(input_text)   # single-arg signature
-    if not cleaned:
-        cleaned = [s.lower() for s in raw_input]
-
-    matches = matcher.match_with_weights(cleaned)
+    assessment = assessment_service.assess(input_text, matcher)
+    cleaned = list(assessment.report.positive)
+    matches = assessment.matches
     ranked  = [m["disease"] for m in matches]
 
     results.append({
@@ -128,8 +128,8 @@ now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 md_lines = [
     "# Symptom Matcher — Evaluation Results",
     "",
-    f"> Generated: {now}  ",
-    f"> Dataset: `data/diseases.json` ({len(diseases)} diseases)  ",
+    f"> Generated: {now}",
+    f"> Dataset: `data/diseases.cleaned.json` ({len(diseases)} records, schema {catalog['schema_version']})",
     f"> Test cases: `evaluation/test_cases.json` ({total} cases)",
     "",
     "---",
@@ -193,8 +193,9 @@ md_lines += [
     "",
     "## Methodology",
     "",
-    "- **Matcher**: `backend/matcher.py` — `EnhancedDiseaseMatcher.match_with_weights()`",
-    "- **Pre-processing**: `backend/utils.py` — `clean_symptoms()` (medical spell-checker + stop-word removal)",
+    "- **Pipeline**: `backend/services/symptom_assessment.py` — `SymptomAssessmentService.assess()`",
+    "- **Matcher**: `backend/matcher.py` — one-to-one phrase matching and harmonic query/disease coverage scoring",
+    "- **Pre-processing**: `backend/core/symptom_report.py` and `backend/utils.py` — symptom parsing and known typo correction",
     "- **Top-k**: The expected disease must appear in the top-k results returned by the matcher",
     "- **Test types**:",
     "  - *Exact* — 3–5 of the disease's own symptoms used as input (40 cases)",

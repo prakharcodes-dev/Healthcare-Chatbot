@@ -359,15 +359,31 @@ async function sendMessage() {
             return;
         }
         
+        if (data.urgent_flags && data.urgent_flags.length > 0) {
+            const emergencyText = data.structured_response && data.structured_response.emergency_warning
+                ? data.structured_response.emergency_warning
+                : 'Seek emergency medical assessment now. Call your local emergency number (112 in India).';
+            const safeEmergency = document.createElement('span');
+            safeEmergency.textContent = emergencyText;
+            addMessage('bot', `<div class="response-section emergency-section" role="alert" aria-live="assertive"><h3>Urgent safety alert</h3><p>${safeEmergency.innerHTML}</p></div>`);
+            return;
+        }
+
+        const aiResponseHtml = formatAIResponse(data.ai_response, data.ai_disclaimer, data.ai_error, data.ai_category);
         if (data.matches && data.matches.length > 0) {
             const htmlResponse = formatMatchesResponse(data.matches, data.structured_response);
-            addMessage('bot', htmlResponse);
+            addMessage('bot', htmlResponse + aiResponseHtml);
             
             // Log top match in recent searches
             const topMatch = data.matches[0];
             updateSearchHistory(message, topMatch.disease);
         } else {
-            addMessage('bot', `<p><i class="fa-solid fa-circle-question"></i> No matches found for your symptoms. Please try describing them differently, or contact a healthcare provider if you feel unwell.</p>`);
+            const noMatchMessage = typeof data.message === 'string' && data.message.trim()
+                ? data.message.trim()
+                : 'No matches found for your symptoms. Please try describing them differently, or contact a healthcare provider if you feel unwell.';
+            const safeNoMatch = document.createElement('span');
+            safeNoMatch.textContent = noMatchMessage;
+            addMessage('bot', `<p><i class="fa-solid fa-circle-question"></i> ${safeNoMatch.innerHTML}</p>` + aiResponseHtml);
         }
     } catch (error) {
         typingIndicator.remove();
@@ -525,7 +541,8 @@ window.submitConditionalMeasurements = async function(e, skip = false) {
         if (cardEl && cardEl.parentElement) {
             if (data.matches && data.matches.length > 0) {
                 const htmlResponse = formatMatchesResponse(data.matches, data.structured_response);
-                cardEl.parentElement.innerHTML = htmlResponse;
+                const aiResponseHtml = formatAIResponse(data.ai_response, data.ai_disclaimer, data.ai_error, data.ai_category);
+                cardEl.parentElement.innerHTML = htmlResponse + aiResponseHtml;
                 
                 if (data.matches[0]) {
                     updateSearchHistory(payload.symptoms, data.matches[0].disease);
@@ -538,7 +555,8 @@ window.submitConditionalMeasurements = async function(e, skip = false) {
                     }
                 }
             } else {
-                cardEl.parentElement.innerHTML = `<p><i class="fa-solid fa-circle-question"></i> No matching conditions found. Try describing symptoms differently.</p>`;
+                const aiResponseHtml = formatAIResponse(data.ai_response, data.ai_disclaimer, data.ai_error, data.ai_category);
+                cardEl.parentElement.innerHTML = `<p><i class="fa-solid fa-circle-question"></i> No matching conditions found. Try describing symptoms differently.</p>` + aiResponseHtml;
             }
         }
     } catch (err) {
@@ -591,7 +609,7 @@ function formatMatchesResponse(matches, structuredResp) {
         html += `
             <div class="cause-chip clickable-chip" onclick="openDiseaseDetailModal('${encodeURIComponent(match.disease)}')" title="Click to view full medical details for ${match.disease}">
                 <span class="cause-name"><strong>${match.disease}</strong> <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px; margin-left:4px; opacity:0.8;"></i></span>
-                <span class="badge badge-match">${match.match_percentage}% match</span>
+                <span class="badge badge-match">${match.match_percentage}/100 overlap</span>
                 <span class="badge ${severityClass}">${match.severity}</span>
             </div>
         `;
@@ -667,7 +685,7 @@ function formatMatchesResponse(matches, structuredResp) {
                     <span class="disease-name"><strong><i class="fa-solid fa-disease"></i> ${match.disease}</strong></span>
                     <div class="disease-badge-row">
                         <span class="badge ${severityClass}">${match.severity} severity</span>
-                        <span class="badge badge-match">${match.match_percentage}% match</span>
+                        <span class="badge badge-match">${match.match_percentage}/100 overlap</span>
                     </div>
                 </div>
                 <div class="disease-detail"><strong><i class="fa-solid fa-head-side-cough"></i> Symptoms:</strong> ${symptomsStr}</div>
@@ -687,6 +705,28 @@ function formatMatchesResponse(matches, structuredResp) {
 
 
 // Add Chat bubble
+function formatAIResponse(response, disclaimer, error, category) {
+    const heading = category === 'emergency' ? 'Emergency Safety Alert' : 'MedGemma AI Response';
+    if (typeof response !== 'string' || !response.trim()) {
+        if (typeof error !== 'string' || !error.trim()) return '';
+        const safeError = document.createElement('span');
+        safeError.textContent = error.trim();
+        return `<div class="ai-response-card ai-response-unavailable"><h3>${heading}</h3><p>AI service unavailable: ${safeError.innerHTML}</p><small>The symptom-matching results are still available above.</small></div>`;
+    }
+    const escape = document.createElement('span');
+    escape.textContent = response.trim();
+    const answerHtml = escape.innerHTML
+        .replace(/\r?\n/g, '<br>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|<br>)\s*[*-]\s+/g, '$1• ')
+        .replace(/(?:<br>){3,}/g, '<br><br>');
+    const safeDisclaimer = document.createElement('span');
+    safeDisclaimer.textContent = typeof disclaimer === 'string' && disclaimer.trim()
+        ? disclaimer.trim()
+        : 'AI-generated information; this is not a diagnosis.';
+    return `<div class="ai-response-card"><h3>${heading}</h3><p>${answerHtml}</p><small>${safeDisclaimer.innerHTML}</small></div>`;
+}
+
 function addMessage(type, content) {
     const messagesDiv = document.getElementById('chatMessages');
     const messageDiv = document.createElement('div');
@@ -1978,6 +2018,9 @@ window.openDiseaseDetailModal = async function(encodedDiseaseName) {
                         <span><i class="fa-solid fa-user-doctor" style="color:var(--primary);"></i> <strong>Specialist:</strong> ${d.specialist}</span>
                         <span><i class="fa-solid fa-users" style="color:var(--primary);"></i> <strong>Target Group:</strong> ${d.age_group || 'All ages'}</span>
                     </div>
+                </div>
+                <div class="medical-review-notice" role="note" style="margin-top:10px; padding:10px 12px; border:1px solid var(--warning); border-radius:var(--radius-md); background:var(--warning-light); color:var(--text-main);">
+                    <strong>Unverified catalog entry.</strong> This record has no documented medical source or independent clinical review. Do not use it to diagnose or choose treatment.
                 </div>
                 <div class="knowledge-pillars" style="margin-top:14px; display:flex; flex-direction:column; gap:12px;">
                     <div class="pillar-box">

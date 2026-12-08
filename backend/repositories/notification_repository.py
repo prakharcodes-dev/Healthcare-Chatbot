@@ -17,10 +17,13 @@ class NotificationRepository:
         return query.all()
 
     def get(self, notification_id):
-        return Notification.query.get(notification_id)
+        return db.session.get(Notification, notification_id)
+
+    def get_for_user(self, notification_id, user_id):
+        return Notification.query.filter_by(id=notification_id, user_id=user_id).first()
 
     def get_user(self, user_id):
-        return User.query.get(user_id)
+        return db.session.get(User, user_id)
 
     def list_due(self, user_id, now=None):
         now = now or datetime.utcnow()
