@@ -73,15 +73,16 @@ class NotificationManager:
         )
         self.repository.add_many([notification])
         
-        scheduler.add_job(
-            self._send_scheduled,
-            trigger='date',
-            run_date=scheduled_time,
-            args=[notification.id],
-            id=f"notif_{notification.id}",
-            replace_existing=True,
-            misfire_grace_time=3600,
-        )
+        if scheduler.running:
+            scheduler.add_job(
+                self._send_scheduled,
+                trigger='date',
+                run_date=scheduled_time,
+                args=[notification.id],
+                id=f"notif_{notification.id}",
+                replace_existing=True,
+                misfire_grace_time=3600,
+            )
         
         return notification
     

@@ -23,3 +23,10 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+
+# Python virtual environments
+.venv/
+**/.venv/
+
+# Test and tool caches
+.pytest_cache/

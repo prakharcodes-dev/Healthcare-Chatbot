@@ -1,0 +1,401 @@
+﻿text,label
+Why do I feel exhausted even on days when I have not done much physical activity?,general_health
+My nose starts running every time I clean a dusty room. What might explain that?,general_health
+I sometimes feel light-headed when I get out of bed. What are common causes?,general_health
+What daily habits can help keep blood pressure in a healthy range?,general_health
+Can not drinking enough water contribute to a headache?,general_health
+My throat is sore in the morning but feels better by afternoon. What could cause this?,general_health
+Does walking after meals have any health benefits?,general_health
+How are overweight and obesity different?,general_health
+Why do hiccups sometimes continue for several minutes?,general_health
+Can poor sleep make it harder to remember things?,general_health
+What changes might indicate that someone is dehydrated?,general_health
+Why do my legs feel sore the day after a long walk?,general_health
+Can anxiety or stress upset the stomach?,general_health
+What does resting heart rate tell us about general fitness?,general_health
+How can I avoid passing a cold to other people at home?,general_health
+What are common reasons for a persistent ringing sound in the ears?,general_health
+Why is dietary fibre important for bowel health?,general_health
+What everyday factors can contribute to bloating?,general_health
+Does spending a little time outdoors have health benefits?,general_health
+What can cause someone to wake up with a very dry mouth?,general_health
+How does exercise help protect bone health as people get older?,general_health
+What are some common non-infectious causes of headaches?,general_health
+Why is going to bed at roughly the same time helpful?,general_health
+"Can pollen allergies cause itchy, watery eyes?",general_health
+What are some general habits that support healthy digestion?,general_health
+I get out of breath more easily than I used to when climbing stairs. What can affect stamina?,general_health
+Why might my hands feel cold even when the room is warm?,general_health
+What is the purpose of getting enough dietary protein?,general_health
+Can spending too much time sitting affect overall health?,general_health
+Why do some people feel sleepy after eating a large meal?,general_health
+What are common reasons for occasional muscle cramps?,general_health
+How can someone build a healthier sleep routine?,general_health
+Why might a person have a reduced appetite for a few days?,general_health
+What does the immune system do?,general_health
+Can changes in weather affect people with seasonal allergies?,general_health
+Why is it useful to drink water throughout the day?,general_health
+What are common causes of constipation?,general_health
+How can regular physical activity support mental wellbeing?,general_health
+Why might my eyes feel tired after looking at a screen for hours?,general_health
+What is the difference between a viral infection and a bacterial infection?,general_health
+Can stress contribute to tension in the neck and shoulders?,general_health
+What are some signs that a person may not be getting enough sleep?,general_health
+Why is a balanced diet important for long-term health?,general_health
+How does smoking affect the lungs over time?,general_health
+What can cause occasional heartburn after a meal?,general_health
+Why do people sometimes sneeze repeatedly in bright sunlight?,general_health
+What is the role of calcium in the body?,general_health
+Can dehydration make exercise feel harder?,general_health
+What are common reasons for feeling unusually thirsty?,general_health
+Why is it important to wash hands before eating?,general_health
+Is mild muscle soreness after unfamiliar exercise common?,general_health
+How can too much screen time affect sleep?,general_health
+What is the difference between physical activity and structured exercise?,general_health
+Why might someone experience a brief ringing sensation after loud noise?,general_health
+What general steps help reduce the spread of seasonal infections?,general_health
+How does fibre help prevent constipation?,general_health
+What can cause a person's voice to become hoarse?,general_health
+Why do some people feel dizzy when they stand up quickly?,general_health
+What are the benefits of taking short movement breaks during desk work?,general_health
+Can allergies cause a blocked nose without a fever?,general_health
+Why is maintaining a healthy weight useful?,general_health
+What are common reasons for waking up several times at night?,general_health
+How does sunlight help the body produce vitamin D?,general_health
+Why might someone have a dry cough without other symptoms?,general_health
+What is the purpose of routine health check-ups?,general_health
+Can emotional stress affect appetite?,general_health
+Why is posture important when sitting for long periods?,general_health
+What are common causes of mild swelling around the ankles?,general_health
+How does regular exercise affect heart health?,general_health
+What does body temperature tell us?,general_health
+Why do people sometimes feel nauseated during travel?,general_health
+What are some ways to reduce eye strain when using a computer?,general_health
+Can a lack of physical activity affect energy levels?,general_health
+Why is it important to get enough sleep during adolescence?,general_health
+What is the function of red blood cells in the body?,general_health
+How can someone reduce exposure to common allergy triggers?,general_health
+Why might a person experience dry skin during colder months?,general_health
+What are common causes of a runny nose?,general_health
+How does the body regulate its temperature?,general_health
+What are the general benefits of eating fruits and vegetables?,general_health
+Why can loud environments make it difficult to hear clearly afterward?,general_health
+Can irregular meal times affect digestion?,general_health
+What is the difference between a symptom and a disease?,general_health
+Why is it helpful to maintain good oral hygiene?,general_health
+How can regular stretching support mobility?,general_health
+What are common reasons for feeling weak after skipping meals?,general_health
+Why might someone develop a headache after working at a computer?,general_health
+How does hydration support normal body functions?,general_health
+What are some healthy ways to manage everyday stress?,general_health
+Why is it important to avoid sharing personal towels?,general_health
+What can cause temporary changes in appetite?,general_health
+How does the body use carbohydrates for energy?,general_health
+Why might a person feel cold during a fever?,general_health
+What are common signs of seasonal allergies?,general_health
+Can lack of sleep affect mood?,general_health
+Why is physical activity important for older adults?,general_health
+How does the digestive system process food?,general_health
+Why should people avoid excessive exposure to loud sounds?,general_health
+How can a regular daily routine support general wellbeing?,general_health
+Why might someone feel tired after recovering from an infection?,general_health
+What should I check before taking a pain reliever with another medicine?,medication
+My prescription says to take this after meals. What does that instruction mean?,medication
+Can I use tap water to swallow every type of tablet?,medication
+What should I do if I cannot remember whether I already took my dose?,medication
+Why do pharmacists ask about other medicines before dispensing a prescription?,medication
+Does a generic drug contain the same active ingredient as the branded one?,medication
+How can I find out whether two prescribed medicines interact?,medication
+The medicine strip is damaged and I cannot read its name. What should I do?,medication
+Why are some capsules meant to be swallowed whole?,medication
+Is it okay to use a medicine that expired last month?,medication
+Why might a doctor reduce a medicine dose gradually instead of stopping it suddenly?,medication
+What should I do if I develop a rash after starting a new prescription?,medication
+Do antibiotics treat illnesses caused by viruses?,medication
+What is the safest way to measure a dose of liquid medicine?,medication
+Should I give my own prescription tablets to a relative with similar symptoms?,medication
+My medicine is labelled twice daily. Does that mean exactly twelve hours apart?,medication
+Why do some medicines need to be taken before eating?,medication
+Can I split a tablet if it is difficult to swallow?,medication
+What should parents check before giving a medicine to a young child?,medication
+Can an herbal supplement change how a prescription drug works?,medication
+How should a medicine that requires refrigeration be stored?,medication
+What information is normally included in a patient medicine leaflet?,medication
+"If I miss a dose, should I take two tablets at the next scheduled time?",medication
+Why should I tell a clinician about a previous drug allergy?,medication
+What does the term active ingredient mean on a medicine package?,medication
+Can food affect how quickly some medicines are absorbed?,medication
+What should I ask a pharmacist if the prescription instructions are unclear?,medication
+Why are some medicines prescribed for a fixed number of days?,medication
+Is the dose of a medicine always the same for adults and children?,medication
+What does 'as needed' mean on a prescription label?,medication
+Can taking several products with the same ingredient lead to an accidental excess dose?,medication
+Why should I keep medicines in their original packaging?,medication
+What is the difference between a side effect and an allergic reaction to a medicine?,medication
+How can I check the strength written on a medicine strip?,medication
+Why might a doctor ask me to avoid alcohol while using a particular medicine?,medication
+Can I stop a prescribed medicine once I start feeling better?,medication
+What should I do if a tablet looks different from the one I usually receive?,medication
+Why do some medicines have to be taken at a particular time of day?,medication
+Can a pharmacist explain the instructions on my prescription?,medication
+What does extended-release mean when printed on a tablet pack?,medication
+Is it safe to take an over-the-counter cold remedy along with my regular prescription?,medication
+Why should medicines be kept away from small children?,medication
+What should I do with unused medicines that I no longer need?,medication
+Can a medicine affect alertness or the ability to drive?,medication
+Why might the same medicine be prescribed at different strengths?,medication
+What does a medicine's expiry date tell me?,medication
+Should I take a missed antibiotic dose as soon as I remember?,medication
+Can grapefruit affect the way some medicines work?,medication
+What information should I provide when asking about a possible medicine interaction?,medication
+Why is it important not to change a prescribed dose on my own?,medication
+What is the difference between a medicine's brand name and generic name?,medication
+Can a medicine label use abbreviations that I should ask the pharmacist to explain?,medication
+Why might a prescription include instructions to avoid certain foods?,medication
+What should I do if I vomit shortly after taking a prescribed medicine?,medication
+How can I keep track of medicines taken at different times?,medication
+Do all pain medicines work in the same way?,medication
+Why are some medicines supplied as liquids instead of tablets?,medication
+Can I take a supplement at the same time as my prescription medicine?,medication
+What does a warning about drowsiness on a medicine label mean?,medication
+Why is it important to use the measuring device supplied with liquid medicine?,medication
+Should I ask before crushing a tablet and mixing it with food?,medication
+What should I do if the pharmacy gives me a medicine with a different brand name?,medication
+Can the same medicine have different strengths?,medication
+Why should I mention pregnancy or breastfeeding when discussing medicines with a clinician?,medication
+What does a medicine interaction mean?,medication
+How should I read the dosage instructions on a prescription?,medication
+Can taking medicine on an empty stomach cause problems for some people?,medication
+Why should I avoid using someone else's inhaler or prescription medicine?,medication
+What is a topical medicine?,medication
+Why are some medicines protected from moisture in special packaging?,medication
+What should I ask if I experience an unexpected effect after taking a medicine?,medication
+Can a medicine's instructions change when the dose is changed?,medication
+Why might a doctor prescribe more than one medicine for the same condition?,medication
+What is the purpose of a medicine review with a pharmacist?,medication
+How can I check whether a non-prescription product contains paracetamol?,medication
+Should I keep taking a medicine if I am unsure about a new symptom?,medication
+What does 'do not chew' mean on a tablet instruction?,medication
+Why are medicine doses sometimes based on body weight?,medication
+Can a medicine become less effective if it is stored incorrectly?,medication
+What should I do if I lose the paper that contains my prescription instructions?,medication
+Why is it risky to take an extra dose to make up for a missed one?,medication
+What does the route of administration mean for a medicine?,medication
+Can some medicines cause sensitivity to sunlight?,medication
+Why might a pharmacist ask me to confirm my date of birth before dispensing medicine?,medication
+How do I safely dispose of expired tablets?,medication
+What is the difference between an oral medicine and an injection?,medication
+Why should I tell my doctor about vitamins and supplements I use?,medication
+Can a medicine be taken with tea or coffee?,medication
+What should I do if the medicine package and prescription show different instructions?,medication
+Why do some medicines need to be shaken before use?,medication
+What does a 'take at bedtime' instruction mean?,medication
+Can changing the time I take a medicine affect its use?,medication
+Why should I not share prescription eye drops with another person?,medication
+How can I check whether a medicine needs to be protected from light?,medication
+What should I ask before using an over-the-counter medicine for a child?,medication
+Why is completing the prescribed course important for certain infections?,medication
+What is a drug allergy history and why is it useful?,medication
+Can the timing of a dose matter for medicines that are taken every day?,medication
+What should I ask a pharmacist if the instructions on a medicine bottle are unclear?,medication
+What does it mean when a medicine is prescribed for short-term use only?,medication
+My haemoglobin result is 10.8 g/dL. What does haemoglobin measure?,medical_report
+The ultrasound report has a section called 'findings'. What is written there?,medical_report
+My cholesterol panel lists LDL and HDL. What do those letters mean?,medical_report
+What kinds of things can a routine urine analysis detect?,medical_report
+The ECG says normal sinus rhythm. What does that phrase describe?,medical_report
+Why does my laboratory report show a reference interval next to each result?,medical_report
+"If a test result is marked borderline, how should I understand that wording?",medical_report
+What is usually measured in a thyroid profile?,medical_report
+A radiology report mentions a lesion. What does that word mean?,medical_report
+What does the platelet count represent in a CBC?,medical_report
+Why are some results marked with an H or an L?,medical_report
+My creatinine result is reported in mg/dL. What does the test assess?,medical_report
+What does an HbA1c result tell a clinician about blood glucose?,medical_report
+What does 'no acute cardiopulmonary abnormality' generally mean in a chest X-ray report?,medical_report
+What is the ESR measurement used to assess?,medical_report
+My blood count includes MCV. What does this abbreviation stand for?,medical_report
+Why are units printed beside laboratory values?,medical_report
+What can an X-ray report describe about a damaged joint?,medical_report
+The biopsy report uses the word benign. What does that mean?,medical_report
+What tests are commonly included in a liver function panel?,medical_report
+My result is just outside the reference interval. Does that alone establish a diagnosis?,medical_report
+What does a culture and sensitivity report help a clinician understand?,medical_report
+What does a negative result mean on a laboratory test?,medical_report
+Why might a radiologist compare a new scan with an older one?,medical_report
+What does eGFR represent on a kidney function report?,medical_report
+What does the white blood cell count show in a complete blood count?,medical_report
+My report lists triglycerides. What are they measuring?,medical_report
+What does the term 'clinical correlation recommended' mean in a scan report?,medical_report
+Why might a laboratory report say that a sample is haemolysed?,medical_report
+What information does a vitamin B12 blood test provide?,medical_report
+What is the meaning of the term opacity in a chest imaging report?,medical_report
+My report shows a value in mmol/L. What does that unit represent?,medical_report
+What does a D-dimer test measure?,medical_report
+What is the purpose of a fasting blood glucose test?,medical_report
+What does 'mild degenerative change' mean in an imaging report?,medical_report
+Why can the same laboratory test have different reference ranges at different labs?,medical_report
+What is the difference between a screening test and a confirmatory test result?,medical_report
+My report says 'specimen inadequate'. What does that indicate?,medical_report
+What does the TSH value represent in a thyroid blood test?,medical_report
+What is usually described in the conclusion section of an MRI report?,medical_report
+What does the term 'reactive' mean when used in a pathology result?,medical_report
+Why might a report include the phrase 'cannot exclude'?,medical_report
+What does a urine protein result help assess?,medical_report
+What is the purpose of measuring serum sodium?,medical_report
+What does the term bilateral mean in a radiology report?,medical_report
+My report includes AST and ALT. Which organs are these tests commonly associated with?,medical_report
+What does a radiology report mean by 'incidental finding'?,medical_report
+Why might a blood test result be repeated to confirm a value?,medical_report
+What does a low ferritin result generally indicate about iron stores?,medical_report
+What does the term 'within normal limits' mean in a report?,medical_report
+What is the purpose of a stool occult blood test?,medical_report
+What does an oxygen saturation reading in a clinical report represent?,medical_report
+What does the abbreviation RBC mean in a blood count?,medical_report
+"What does a positive antibody test indicate, in general?",medical_report
+Why might a pathology report mention margins?,medical_report
+What is the purpose of a bone density scan report?,medical_report
+What does the term 'mild cardiomegaly' mean on a chest X-ray report?,medical_report
+What does a high uric acid result measure?,medical_report
+What does the term 'clinical history' refer to in an imaging report?,medical_report
+Why might a lab report recommend a repeat sample?,medical_report
+What is the difference between a quantitative and qualitative test result?,medical_report
+What does the albumin value indicate in a blood chemistry panel?,medical_report
+What does a Pap test report generally examine?,medical_report
+What does the abbreviation CRP stand for in a blood test?,medical_report
+Why might an imaging report describe a finding as nonspecific?,medical_report
+What does the term 'trace' mean when shown beside a urine test result?,medical_report
+What is the purpose of a blood urea nitrogen test?,medical_report
+What does a radiology report mean by 'unremarkable'?,medical_report
+What is measured by a prothrombin time test?,medical_report
+What does the term 'differential count' mean in a CBC report?,medical_report
+Why are age and sex sometimes considered when interpreting lab reference values?,medical_report
+What does a mammogram report's BI-RADS category communicate?,medical_report
+What does a report mean when it says a finding is stable compared with a prior scan?,medical_report
+What is the purpose of a serum calcium test?,medical_report
+What does the term 'echogenicity' describe in an ultrasound report?,medical_report
+What does a low white blood cell count mean as a laboratory finding?,medical_report
+Why might a laboratory report show an estimated value rather than a direct measurement?,medical_report
+What does the term 'culture negative' mean?,medical_report
+What is the purpose of a blood gas analysis?,medical_report
+What does a high platelet count indicate as a test finding?,medical_report
+What does the term 'subcutaneous' mean in an imaging report?,medical_report
+Why might a doctor request both a CT scan and an MRI?,medical_report
+What does the urine specific gravity value describe?,medical_report
+What is the role of a reference range in interpreting a test?,medical_report
+What does a pathology report mean by 'atypical cells'?,medical_report
+What is measured in a serum potassium test?,medical_report
+Why might an ECG report mention intervals such as PR or QT?,medical_report
+What does a report mean by 'mild fatty infiltration' of the liver?,medical_report
+What does the term 'negative for malignancy' mean in a pathology report?,medical_report
+What is the purpose of checking vitamin D levels?,medical_report
+What does the term 'impression' summarize in a radiology report?,medical_report
+Why should a laboratory result be interpreted alongside symptoms and medical history?,medical_report
+What does a reticulocyte count measure?,medical_report
+What does the abbreviation GGT refer to in a liver panel?,medical_report
+What does a report mean when it says 'limited study'?,medical_report
+What does the term 'pericardial effusion' describe in an imaging report?,medical_report
+What is the purpose of a urine pregnancy test?,medical_report
+What does the term 'clinical indication' mean on a laboratory request or report?,medical_report
+What is the purpose of measuring haemoglobin in a blood test?,medical_report
+Why might a report state that a result should be interpreted with clinical findings?,medical_report
+"I can access my account from the browser, but the mobile app keeps rejecting my login.",app_support
+"After I send a message, the chat window becomes unresponsive.",app_support
+Where in my profile can I update the email address I registered with?,app_support
+The document I uploaded does not appear in the list of previous files.,app_support
+The submit button stops working after I attach a file.,app_support
+"I requested a one-time login code, but nothing has arrived by SMS.",app_support
+How can I delete a conversation from my chat history?,app_support
+The website layout is wider than my phone screen and some controls are missing.,app_support
+I cannot locate the logout option after signing in.,app_support
+"My new profile photo is selected, but the old one still appears.",app_support
+The application keeps asking me to sign in again while I am using it.,app_support
+Where should I send details about a bug in the website?,app_support
+I cannot select a file because the upload control is disabled.,app_support
+"My registration seemed successful, but now the login page says my email is unknown.",app_support
+Can I reopen a chat that I closed yesterday?,app_support
+The service works over my home Wi-Fi but fails on my phone's data connection.,app_support
+The password recovery email has not reached my inbox.,app_support
+"Every time I move to another screen, my account session ends.",app_support
+"I downloaded my report, but my PDF reader says the file is damaged.",app_support
+Where can I change the language used in the app menus?,app_support
+The same message appeared twice because I tapped send more than once.,app_support
+My dashboard does not display anything after I log in.,app_support
+Can I stay signed in on my phone and computer at the same time?,app_support
+The upload page says my document type is not supported.,app_support
+How do I find the option to permanently close my account?,app_support
+"I changed my password, but the app still accepts only the old one.",app_support
+The chatbot's response is cut off at the bottom of the screen.,app_support
+I cannot open the settings page; it just keeps loading.,app_support
+How do I check which version of the application is installed?,app_support
+The app crashes whenever I try to open my conversation history.,app_support
+My verification link says it has expired. Can I request another one?,app_support
+I accidentally hid a conversation. Is there a way to find it again?,app_support
+The site is showing a blank page in one browser but works in another.,app_support
+Where can I see the status of a file that is still uploading?,app_support
+I am not receiving notifications even though they are enabled in settings.,app_support
+The account menu disappears when I zoom in on the webpage.,app_support
+I tried to register twice and now I am unsure which account is active.,app_support
+Can I change the phone number associated with my profile?,app_support
+The application says network error even though other websites are opening.,app_support
+My uploaded image appears sideways in the preview.,app_support
+The search box does not return any results when I enter a previous chat title.,app_support
+I cannot download the conversation transcript from the history page.,app_support
+The sign-in page keeps refreshing before I can enter my password.,app_support
+How do I turn off email notifications from this service?,app_support
+My account settings are not saving after I press the update button.,app_support
+The page says my file is too large. Where can I check the upload limit?,app_support
+I cannot see the attachment I sent earlier in the conversation.,app_support
+The app is displaying an error code when I try to create an account.,app_support
+Can I change the display name shown beside my profile picture?,app_support
+The browser asks me to allow cookies every time I open the website.,app_support
+"I tapped the help link, but it takes me back to the home page.",app_support
+My chat history is empty on one device but visible on another.,app_support
+The reset link opens a page that says the request is invalid.,app_support
+I cannot scroll to the bottom of the privacy settings page.,app_support
+The application signs me out whenever I close and reopen the browser.,app_support
+How can I contact support if the feedback form will not submit?,app_support
+The upload progress bar is stuck and does not move.,app_support
+My profile changes appear on the website but not in the mobile app.,app_support
+I cannot copy text from the chatbot response using my phone.,app_support
+The page becomes very slow after several messages in one conversation.,app_support
+Where can I find the privacy policy in the application?,app_support
+The app is asking me to verify my email again even though I did that earlier.,app_support
+I selected the wrong file for upload. Can I cancel it before sending?,app_support
+The website says access denied when I open my account page.,app_support
+I cannot find the button to start a new conversation.,app_support
+The app notification opens the wrong conversation when I tap it.,app_support
+My account is locked after several unsuccessful login attempts. How can I get help?,app_support
+The font size changed unexpectedly and I cannot find how to reset it.,app_support
+Why does the website show an older version of my profile information?,app_support
+I cannot attach more than one document to a message.,app_support
+The browser tab closes unexpectedly while I am using the chatbot.,app_support
+How can I clear the app cache without deleting my account?,app_support
+The contact form says my email address is invalid even though it is correct.,app_support
+I no longer see the download icon beside my generated report.,app_support
+The app keeps showing a loading spinner after I submit a request.,app_support
+Can I export my account data from the settings page?,app_support
+"My login works, but the profile page says user information is unavailable.",app_support
+The website is not adapting when I rotate my phone to landscape mode.,app_support
+I clicked the wrong menu and cannot return to the previous screen.,app_support
+"The app says an update is required, but the update option does not open.",app_support
+I cannot change my account password because the save button is inactive.,app_support
+The support page is displaying an error instead of the help articles.,app_support
+My browser autofills an old email address on the sign-in form.,app_support
+The message input box disappears when the on-screen keyboard opens.,app_support
+Where can I check whether my account has been successfully verified?,app_support
+"The file picker opens, but selecting a document does nothing.",app_support
+My chat messages appear in the wrong order after refreshing the page.,app_support
+I cannot find the option to delete my uploaded document.,app_support
+The application is not remembering my preferred language after I sign out.,app_support
+Why does the website keep asking me to reload the page?,app_support
+The profile page shows an error when I try to update my contact details.,app_support
+I am unable to open the terms and conditions link from the footer.,app_support
+The app does not respond when I tap the menu icon.,app_support
+How do I report that a feature is missing from my account?,app_support
+"The sign-up form says a username is already taken, but I have never registered it.",app_support
+My browser displays a security warning when I open the application.,app_support
+The chat window loses my unsent text if I switch tabs.,app_support
+Can I log out of all devices from my account settings?,app_support
+"The feedback submission shows success, but my message is not listed afterward.",app_support
+"After I update my contact information, the application continues to show the previous details.",app_support

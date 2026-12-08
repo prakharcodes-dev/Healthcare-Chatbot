@@ -1,0 +1,101 @@
+﻿text,label
+I've been feeling unusually tired even after sleeping for eight hours. What could cause that?,general_health
+Why does my nose get blocked whenever the weather changes?,general_health
+Is it normal to feel dizzy for a few seconds after standing up quickly?,general_health
+What are some everyday habits that support a healthy heart?,general_health
+Can dehydration make someone feel confused or weak?,general_health
+My throat feels scratchy but I don't have a fever. What are common reasons?,general_health
+How does regular walking benefit the body?,general_health
+What is the difference between being overweight and having obesity?,general_health
+Why do some people get hiccups repeatedly?,general_health
+Does lack of sleep affect concentration during the day?,general_health
+What signs can suggest that a person is not drinking enough water?,general_health
+Why might my muscles feel sore a day after exercise?,general_health
+Can stress cause stomach discomfort?,general_health
+What does a healthy resting heart rate mean?,general_health
+How can someone reduce the spread of a common cold at home?,general_health
+Why do people sometimes experience ringing in their ears?,general_health
+What role does fibre play in digestion?,general_health
+Is persistent bloating something people commonly experience?,general_health
+What are the benefits of getting some sunlight during the day?,general_health
+Why might a person wake up with a dry mouth?,general_health
+How does physical activity help maintain bone strength?,general_health
+What can cause frequent headaches apart from illness?,general_health
+Why is it important to maintain a regular sleep schedule?,general_health
+Can seasonal allergies make the eyes watery and itchy?,general_health
+What are some general ways to maintain good digestive health?,general_health
+"I was prescribed two tablets, but I cannot remember whether they should be taken together. What should I check?",medication
+"Can I take a medicine with milk, or does it depend on the product?",medication
+The label says 'take with food'. What does that instruction mean?,medication
+What information should I give a pharmacist before buying an over-the-counter pain reliever?,medication
+I accidentally took my next dose earlier than scheduled. Who should I contact for advice?,medication
+Why do some prescriptions say not to stop the course early?,medication
+Is a generic medicine required to have the same active ingredient as its branded version?,medication
+How can I check whether two medicines might interact?,medication
+My prescription is difficult to read. Should I guess the medicine name?,medication
+What is the difference between a tablet that dissolves and one that must be swallowed whole?,medication
+Can medicines become unsafe after their expiry date?,medication
+Why might a doctor gradually reduce the dose of certain medicines?,medication
+What should I do if a prescribed medicine seems to be causing an unwanted reaction?,medication
+Does every antibiotic work against every type of infection?,medication
+How should liquid medicine be measured accurately at home?,medication
+Can I share my prescription medicine with a family member who has similar symptoms?,medication
+What does 'once daily' mean if I forgot the usual time?,medication
+Why are some medicines advised to be taken on an empty stomach?,medication
+Is it safe to crush a tablet to make it easier to swallow?,medication
+What details should be checked before giving medicine to a child?,medication
+Can herbal products affect the way prescription medicines work?,medication
+Where should medicines that need refrigeration be stored?,medication
+What is the purpose of a medicine's patient information leaflet?,medication
+"If a dose is missed, should I automatically take twice as much next time?",medication
+Why is it important to tell a doctor about allergies before starting a new drug?,medication
+My blood test lists haemoglobin as 10.8. What does this measurement represent?,medical_report
+"On an ultrasound report, what does the word 'impression' refer to?",medical_report
+My lipid profile has LDL and HDL values. What do these abbreviations stand for?,medical_report
+What does a urine report check for?,medical_report
+The ECG summary mentions sinus rhythm. What is that describing?,medical_report
+How should I understand the reference interval printed beside a lab result?,medical_report
+My report says 'borderline'. Does that mean the result is definitely abnormal?,medical_report
+What kind of information is usually included in a thyroid function test?,medical_report
+A radiology report mentions a lesion. What does that term mean in medical reporting?,medical_report
+What does platelet count measure in a complete blood count?,medical_report
+Why might a laboratory mark a result with an H or L beside the number?,medical_report
+My creatinine value is shown in mg/dL. What does this test generally assess?,medical_report
+What is the purpose of an HbA1c test result?,medical_report
+A scan report says 'no acute abnormality'. How is that phrase generally used?,medical_report
+What does the ESR value in a blood report measure?,medical_report
+My report contains the abbreviation MCV. What does it refer to?,medical_report
+Why do some laboratory reports show both a result and a reference range?,medical_report
+What information can an X-ray report provide about a joint?,medical_report
+The pathology report says 'benign'. What does this word mean?,medical_report
+What is usually assessed in a liver function panel?,medical_report
+My test result is slightly outside the reference range. How should I interpret that?,medical_report
+What does a culture and sensitivity report help identify?,medical_report
+What does the term 'negative' mean when it appears as a test result?,medical_report
+Why might a doctor compare a new scan with an older scan?,medical_report
+What does eGFR indicate on a kidney function report?,medical_report
+"I can sign in on my laptop, but the same password is rejected on my phone.",app_support
+The chatbot page keeps returning to the welcome screen whenever I submit a question.,app_support
+Where can I change the email address linked to my profile?,app_support
+"I uploaded a document, but it is not appearing in my report history.",app_support
+The app freezes after I tap the send button. How can I troubleshoot it?,app_support
+I no longer receive the verification code when trying to log in.,app_support
+Can I remove an old conversation from my account?,app_support
+The text on the website is cut off when I open it on a small screen.,app_support
+I cannot find the sign-out option in the account menu.,app_support
+My profile picture refuses to update even after I select a new image.,app_support
+The page says my session has expired every few minutes. What can I try?,app_support
+How do I report a technical problem with the chatbot?,app_support
+The attachment button is greyed out and will not let me choose a file.,app_support
+"I created an account yesterday, but today the app says the email is not registered.",app_support
+Is there a way to view my previous questions after closing the browser?,app_support
+The website loads correctly on Wi-Fi but not when I use mobile data.,app_support
+I clicked reset password but never received the recovery email.,app_support
+Why does the app keep logging me out when I switch between pages?,app_support
+The download starts but the file I receive cannot be opened.,app_support
+How can I change the language displayed in the application?,app_support
+I accidentally submitted the same question several times because the screen did not respond.,app_support
+The dashboard is blank although my internet connection is working.,app_support
+Can I use the same account on my tablet and desktop computer?,app_support
+The app says the file format is unsupported. Which formats can I upload?,app_support
+I want to close my account. Where are the account settings for that?,app_support

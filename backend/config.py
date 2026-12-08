@@ -12,3 +12,4 @@ class Config:
     SESSION_COOKIE_SAMESITE = 'Lax'
     SESSION_COOKIE_SECURE = APP_ENV == 'production'
     CORS_ORIGINS = [origin.strip() for origin in os.getenv('CORS_ORIGINS', '').split(',') if origin.strip()]
+    MAX_CONTENT_LENGTH = 64 * 1024
