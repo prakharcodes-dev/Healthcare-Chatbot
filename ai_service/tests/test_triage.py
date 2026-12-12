@@ -1,5 +1,5 @@
 
-from safety.triage import check_emergency
+from ai_service.safety.triage import check_emergency
 
 
 def test_severe_chest_pain_is_detected():

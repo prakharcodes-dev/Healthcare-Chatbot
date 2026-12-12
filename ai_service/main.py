@@ -2,16 +2,17 @@
 import os
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from safety.triage import check_emergency
-from ml.predict import predict_message
+from .safety.triage import check_emergency
+from .ml.predict import predict_message
 
 
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
 
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "medgemma:4b")
+AI_SERVICE_API_KEY = os.getenv("MEDGEMMA_API_KEY", os.getenv("AI_SERVICE_API_KEY", ""))
 
 
 app = FastAPI(
@@ -51,10 +52,7 @@ async def health():
 
         models = result.json().get("models", [])
 
-        model_available = any(
-            model.get("name") == OLLAMA_MODEL
-            for model in models
-        )
+        model_available = any(model.get("name") == OLLAMA_MODEL for model in models)
 
         return {
             "service": "running",
@@ -63,15 +61,18 @@ async def health():
             "model_available": model_available
         }
 
-    except httpx.RequestError:
-        raise HTTPException(
-            status_code=503,
-            detail="Ollama is not reachable"
-        )
+    except httpx.HTTPStatusError as error:
+        return {"service": "running", "ollama_connected": True, "model": OLLAMA_MODEL,
+                "model_available": False, "ollama_error": f"Ollama returned HTTP {error.response.status_code}"}
+    except (httpx.RequestError, ValueError) as error:
+        return {"service": "running", "ollama_connected": False, "model": OLLAMA_MODEL,
+                "model_available": False, "ollama_error": str(error)}
 
 
 @app.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest):
+async def chat(request: ChatRequest, x_api_key: str | None = Header(default=None)):
+    if AI_SERVICE_API_KEY and x_api_key != AI_SERVICE_API_KEY:
+        raise HTTPException(status_code=401, detail="Invalid or missing API key")
 
     safety_result = check_emergency(request.message)
 
@@ -171,3 +172,5 @@ async def chat(request: ChatRequest):
             status_code=502,
             detail="Ollama returned an error"
         )
+    except ValueError:
+        raise HTTPException(status_code=502, detail="Ollama returned an invalid response")
