@@ -1,7 +1,10 @@
 
 import os
+import logging
+from urllib.parse import urlsplit
 import httpx
 
+logger = logging.getLogger(__name__)
 
 AI_SERVICE_URL = os.getenv(
     "MEDGEMMA_API_URL",
@@ -21,11 +24,28 @@ def get_ai_response(message):
             "error": "Message cannot be empty."
         }
 
+    if os.getenv("MEDGEMMA_PROVIDER", "fastapi").lower() == "hf_zerogpu":
+        from .hf_medgemma_client import get_hf_response
+        return get_hf_response(message.strip())
+
     if not AI_SERVICE_API_KEY:
         return {
             "success": False,
             "error": "AI service authentication is not configured."
         }
+
+    try:
+        endpoint = urlsplit(AI_SERVICE_URL)
+        hostname = endpoint.hostname
+    except ValueError:
+        hostname = None
+    if not hostname or endpoint.scheme not in ("http", "https"):
+        logger.error("MedGemma service URL is invalid")
+        return {"success": False, "error": "AI service is not configured."}
+
+    if os.getenv("APP_ENV", "").lower() == "production" and hostname in ("localhost", "127.0.0.1", "::1"):
+        logger.error("MedGemma service URL points to localhost in production")
+        return {"success": False, "error": "AI service is not configured for this deployment."}
 
     try:
         response = httpx.post(
@@ -79,13 +99,19 @@ def get_ai_response(message):
         }
 
     except httpx.HTTPStatusError as error:
+        logger.warning("MedGemma service returned HTTP %s", error.response.status_code)
         return {
             "success": False,
             "error": f"AI service returned HTTP {error.response.status_code}."
         }
 
-    except (httpx.RequestError, ValueError):
+    except httpx.RequestError as error:
+        logger.warning("MedGemma connection failed (%s)", type(error).__name__)
         return {
             "success": False,
             "error": "AI service is currently unavailable."
         }
+
+    except ValueError:
+        logger.warning("MedGemma service returned invalid JSON")
+        return {"success": False, "error": "AI service returned an invalid response."}

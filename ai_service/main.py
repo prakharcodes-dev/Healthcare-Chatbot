@@ -71,7 +71,9 @@ async def health():
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest, x_api_key: str | None = Header(default=None)):
-    if AI_SERVICE_API_KEY and x_api_key != AI_SERVICE_API_KEY:
+    if not AI_SERVICE_API_KEY:
+        raise HTTPException(status_code=503, detail="AI service authentication is not configured")
+    if x_api_key != AI_SERVICE_API_KEY:
         raise HTTPException(status_code=401, detail="Invalid or missing API key")
 
     safety_result = check_emergency(request.message)

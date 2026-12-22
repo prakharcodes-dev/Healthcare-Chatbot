@@ -5,16 +5,16 @@
 > [!IMPORTANT]
 > **Repository code, deployed code, and local behavior are separate.** A change in a local checkout is not on GitHub until it is committed and pushed. A commit on GitHub is not necessarily live on Render until Render deploys it. Render serves the version from the branch connected to its service. MedGemma working on a developer's computer does **not** prove the deployed website can reach that computer's AI service. Check each environment independently.
 
-Before this requested main-branch update, the AI-service fix was committed as `a12b1c1` on `new-features`, and that branch was one commit ahead of its GitHub counterpart. The remote `main` branch was at `16bf790` when fetched. This README and the AI-service fix are being prepared for `main`; check the branch history on GitHub for the resulting commit. The Render dashboard's connected repository/branch and currently deployed revision could not be verified from this workspace. The project lists a demo URL later in this README; this documentation does not claim which revision it currently serves.
+Check Render deploy history for the connected branch and deployed revision. Local changes and Hugging Face Space changes do not update Render automatically.
 
 ## 2. Project Overview
 
-Healthcare Chatbot is a Flask web application for health information, symptom-overlap search, safety alerts, a browsable disease catalog, and personal health-trend and reminder features. It can also request a conversational response from MedGemma 4B through a separate FastAPI service and Ollama.
+Healthcare Chatbot is a Flask web application for health information, symptom-overlap search, safety alerts, a browsable disease catalog, and personal health-trend and reminder features. It can also request a conversational response from MedGemma 4B through a configurable Hugging Face ZeroGPU Space or a separate FastAPI and Ollama service.
 
 The application has two different response paths:
 
 - **Symptom matching and triage:** Flask parses reported symptoms, tracks negated symptoms, checks urgent safety triggers, and ranks records in the local disease catalog. The overlap score is a heuristic similarity score. It is not a probability, diagnosis, or assessment of a person's health.
-- **AI conversation:** When the route calls the AI client, Flask sends the text to FastAPI. FastAPI applies an emergency check and sends eligible messages to Ollama, which runs the configured language model. The generated text is general information and is not a diagnosis or a substitute for professional care.
+- **AI conversation:** When the route calls the AI client, Flask sends the text to the configured AI provider. The Hugging Face Space checks for emergency phrases before generating a response. The FastAPI provider checks for emergencies before calling Ollama. The generated text is general information and is not a diagnosis or a substitute for professional care.
 
 The AI path is optional. If it is unavailable or not configured, the Flask response can still include symptom-matching results and an AI error. The app must not be treated as a diagnostic system. Catalog content has not been independently medically verified, and this repository has no user authentication or authorization system.
 
@@ -25,7 +25,7 @@ The AI path is optional. If it is unavailable or not configured, the Flask respo
 - Structured chat responses with possible overlaps, explanations, care-seeking guidance, and disclaimers.
 - Disease knowledge search and detail views using fields available in the source data.
 - Health measurement logging and trend views, chat sessions/history, and medication reminders.
-- Optional MedGemma conversational responses through Ollama.
+- Optional MedGemma conversational responses through Hugging Face ZeroGPU or Ollama.
 - English, Hindi, Bengali, and Spanish localization for selected interface and safety-guide text. Disease records and symptom results remain in English.
 
 Missing catalog details remain missing; the application does not generate causes or treatments to fill gaps. Consult a qualified healthcare professional for personal medical advice. In an emergency, contact the local emergency service.
@@ -35,7 +35,8 @@ Missing catalog details remain missing; the application does not generate causes
 | Component | Technology | Role |
 |---|---|---|
 | Web application | Flask 3, Flask-SQLAlchemy | HTML delivery, HTTP routes, symptom workflows, sessions, and database operations |
-| AI API | FastAPI, Uvicorn, HTTPX | `/chat` requests (API-key check when configured) and communication with Ollama |
+| Hosted AI option | Hugging Face Spaces, Gradio, ZeroGPU | Runs the MedGemma Space and exposes the `/predict` Gradio API |
+| Local AI API | FastAPI, Uvicorn, HTTPX | `/chat` requests (API-key check) and communication with Ollama |
 | Local model runtime | Ollama | Loads and serves the configured model over its local HTTP API |
 | Language model | `medgemma:4b` | Generates conversational text; it is not a web server or framework |
 | Database | SQLite | Local application storage, including history and health records |
@@ -46,33 +47,26 @@ Missing catalog details remain missing; the application does not generate causes
 
 ### Components and responsibilities
 
-1. **User browser** displays the frontend served by Flask and sends same-origin requests to Flask routes.
-2. **Render** hosts the Flask web application according to `render.yaml`. The Render configuration in this repository does not deploy FastAPI, Ollama, or MedGemma.
-3. **Flask application** serves the website, runs symptom assessment and safety logic, handles application routes, and uses SQLite. It calls the separate AI service when the route requires an AI response.
-4. **FastAPI AI service** accepts `/chat` requests, checks the configured API key when one is configured, performs its emergency check, runs the included text classifier, and calls Ollama for non-emergency model responses.
-5. **Cloudflare Named Tunnel** is the intended bridge from Render to a FastAPI service running on a private developer-controlled computer. No Cloudflare tunnel configuration or hostname is present in this repository, so this remote path must be configured and verified separately.
-6. **Ollama** runs on the computer that hosts the AI service and exposes a local API, by default at `http://127.0.0.1:11434`.
-7. **MedGemma 4B** is the model Ollama loads when the AI service requests `medgemma:4b`.
-8. **SQLite** stores Flask application records. In development, the default file is `instance/healthcare_chatbot.db`; the Render configuration points it to the mounted `instance` disk path.
-9. **GitHub** stores committed source code. Render can deploy from its connected GitHub repository and branch according to Render dashboard settings; that connection and branch are not specified by `render.yaml`.
+1. The browser opens the Render Flask website. Recruiters use the same chatbot URL.
+2. Flask handles application routes, symptom matching and SQLite storage.
+3. With `MEDGEMMA_PROVIDER=hf_zerogpu`, Flask calls the Hugging Face Space through `gradio_client`. The Space checks for emergency phrases and uses ZeroGPU for eligible model requests.
+4. With `MEDGEMMA_PROVIDER=fastapi` (the default), Flask calls a separate FastAPI service, which can use Ollama. A tunnel can expose that service for local testing.
+5. SQLite stores application records on the configured disk. GitHub can supply source code to Render through the connected branch.
 
-### Request and response path
+### Hosted request path
 
 ```mermaid
 flowchart LR
-    B[User browser] -->|HTTPS page and Flask API requests| R[Render Flask application]
-    R -->|AI request with x-api-key| C[Cloudflare Tunnel public hostname]
-    C -->|Tunnel to local HTTP origin :8000| F[FastAPI on developer PC]
-    F -->|Local HTTP API request| O[Ollama :11434]
-    O --> M[MedGemma 4B]
-    M --> O --> F --> C --> R --> B
+    B[User browser] --> R[Render Flask application]
+    R -->|Gradio client and shared key| H[Hugging Face Space]
+    H --> M[MedGemma on ZeroGPU]
+    M --> H --> R --> B
     R <--> D[(SQLite database)]
-    G[GitHub repository] -. source and deployment trigger, if configured .-> R
 ```
 
-The browser normally calls Flask, not Ollama. Flask sends an AI request to FastAPI; FastAPI calls Ollama; Ollama returns generated text to FastAPI; FastAPI returns JSON to Flask; Flask includes the AI response in its route response; and the browser renders it. The symptom matcher and triage checks remain Flask-side and FastAPI-side respectively, so AI generation is distinct from catalog matching.
+The hosted path does not require the developer laptop to remain on. ZeroGPU has per-user quotas, queues and possible startup delays. Availability is not guaranteed. Symptom matching can still return results when AI generation fails.
 
-**Local development differs:** the browser uses Flask at `http://127.0.0.1:5000`; Flask calls FastAPI at `http://127.0.0.1:8000`; FastAPI calls Ollama at `http://127.0.0.1:11434`. A Cloudflare Tunnel is not needed for this local-to-local path.
+For local development, Flask can call FastAPI at `http://127.0.0.1:8000`, which calls Ollama at `http://127.0.0.1:11434`. See section 5 for the tunnel option.
 
 ## 4. Render Deployment: What the Repository Configures
 
@@ -98,11 +92,25 @@ The project has historically listed [https://healthcare-chatbot-1-ynxb.onrender.
 
 Render deploys the source code in the configured branch. It does not automatically reach a local Ollama installation, download `medgemma:4b`, or start this repository's FastAPI service. A Python package install cannot install an operating-system model runner or fetch model weights by itself.
 
-### Connecting Render Flask to a separately hosted AI service
+### Connect Render to Hugging Face ZeroGPU
 
-For a Render Flask process to call a FastAPI instance on a developer PC, set `MEDGEMMA_API_URL` in the Render service environment to the real HTTPS public hostname configured for the tunnel, followed by no path (the Flask client appends `/chat`). Set `MEDGEMMA_API_KEY` to the same secret configured in the FastAPI process. This repository provides no hostname, tunnel token, or Render environment value for that connection, so do not assume it is set up or working.
+The [MedGemma-Healthcare Space](https://huggingface.co/spaces/prakhar-models-004/MedGemma-Healthcare) hosts the Gradio app. A successful Space test confirms model inference there. Render also needs the updated Flask client deployed and its environment configured.
 
-The local-PC architecture is operationally dependent on that PC being on, connected to the internet, running Ollama and FastAPI, and maintaining the tunnel. For a stable production service, host the AI API and model runtime on suitable infrastructure rather than relying on a developer's computer.
+1. Open the chatbot service in the [Render dashboard](https://dashboard.render.com/) and select **Environment**.
+2. Add `MEDGEMMA_PROVIDER` with value `hf_zerogpu`.
+3. Add `HF_MEDGEMMA_SPACE` with value `prakhar-models-004/MedGemma-Healthcare`.
+4. Add `HF_TOKEN` as a secret using a Hugging Face read token with access to the Space and gated MedGemma model.
+5. Set `MEDGEMMA_API_KEY` to the same private value stored in the Space's Secrets.
+6. Deploy the updated Flask code, including `backend/services/hf_medgemma_client.py`, `backend/services/ai_service_client.py` and the root `requirements.txt`. Check the connected branch and Render deploy logs.
+7. Open the [Render chatbot](https://healthcare-chatbot-1-ynxb.onrender.com) and submit a general question such as “What are the benefits of regular exercise?” Confirm that the AI response appears. Recruiters do not enter the service key.
+
+Keep tokens and keys out of source control and logs. The Space's `HF_TOKEN` and `MEDGEMMA_API_KEY` belong in its **Settings → Variables and secrets → Secrets**. If the AI request fails, check the Render logs, Space runtime logs, matching key, token access and ZeroGPU quota. Do not send real patient data to this demo.
+
+For the FastAPI option, set `MEDGEMMA_PROVIDER=fastapi`, `MEDGEMMA_API_URL` to the public HTTPS base URL of the FastAPI service and `MEDGEMMA_API_KEY` to its matching key. See section 5 for the laptop and tunnel requirements.
+
+### Hugging Face Space files
+
+Upload the contents of `huggingface_space/` to the root of the Gradio Space: `app.py`, `README.md`, `requirements.txt` and `triage.py`. Select ZeroGPU in Space settings. The README contains the Space SDK configuration. Accept the gated model terms on Hugging Face before loading it. The Space's App tab can be used for a manual test with the shared API key.
 
 ## 5. Cloudflare Tunnel: Intended Remote AI Connection
 
@@ -112,7 +120,7 @@ A Cloudflare Tunnel connector (`cloudflared`) on the PC can establish an outboun
 
 A **Named Tunnel** is intended for a stable hostname and requires a domain/zone configured in Cloudflare and a hostname route. No such hostname or tunnel is specified in this repository. A **Quick Tunnel** provides a temporary random `trycloudflare.com` address for testing; its hostname changes and it stops when the connector process stops. Cloudflare documents Quick Tunnels as a testing/development option, not a stable production route ([Quick Tunnel docs](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)).
 
-The connector forwards only the route configured for FastAPI on port 8000. Do **not** publish Ollama's port `11434`; FastAPI should be the only externally routed service. Flask sends `x-api-key`. The key must be set in both Flask and FastAPI. FastAPI enforces it when its configured key is non-empty; Flask refuses to send AI requests when its key is empty. This shared key is a basic service credential, not a substitute for rate limiting, access controls, monitoring, or securing real patient data.
+The connector forwards only the route configured for FastAPI on port 8000. Do **not** publish Ollama's port `11434`; FastAPI should be the only externally routed service. Flask sends `x-api-key`. The key must be set in both Flask and FastAPI. FastAPI requires a configured matching key; Flask refuses to send AI requests when its key is empty. This shared key is a basic service credential, not a substitute for rate limiting, access controls, monitoring, or securing real patient data.
 
 If the computer shuts down, loses connectivity, the tunnel connector stops, or FastAPI is unavailable, the Render-to-AI request fails. Flask can still return its non-AI symptom matching response, with an AI error rather than a generated response. Ollama must remain reachable by FastAPI on the local origin.
 
@@ -120,7 +128,7 @@ If the computer shuts down, loses connectivity, the tunnel connector stops, or F
 
 The GitHub repository stores tracked project source, templates, static files, dependency manifests, data files, and deployment configuration. A local working tree contains files; a **commit** records a snapshot; a **branch** names a line of commits; and a **push** sends local commits to a remote branch such as `origin/new-features`.
 
-This project uses the GitHub remote `https://github.com/prakharcodes-dev/Healthcare-Chatbot.git`. The AI-service fix was first committed as `a12b1c1` on `new-features`; the current README and fix are being moved to `main` as requested. The `render.yaml` file does not name the Render-connected GitHub branch. Confirm the branch in the Render dashboard before expecting a particular push to deploy.
+This project uses the GitHub remote `https://github.com/prakharcodes-dev/Healthcare-Chatbot.git`. Review local changes before committing. Keep credentials, databases and backup files out of commits. The `render.yaml` file does not name the Render-connected GitHub branch. Confirm the branch in the Render dashboard before expecting a particular push to deploy.
 
 Typical workflow after reviewing changes:
 
@@ -205,16 +213,19 @@ The code reads these variables when each service process starts. Set them before
 
 | Variable | Used by | Default / precedence | Purpose |
 |---|---|---|---|
+| `MEDGEMMA_PROVIDER` | Flask client | `fastapi` | Select `hf_zerogpu` for the Hugging Face Space. |
+| `HF_MEDGEMMA_SPACE` | Flask HF client | No default | Space repository ID. |
+| `HF_TOKEN` | Flask HF client and Space | No default | Read token with appropriate gated model access. Store as a secret. |
 | `MEDGEMMA_API_URL` | Flask client | Preferred over `AI_SERVICE_URL`; otherwise `http://127.0.0.1:8000` | Base URL for FastAPI. Flask appends `/chat`. Locally use the default or `http://127.0.0.1:8000`; for Render, configure the actual public HTTPS tunnel hostname. |
 | `AI_SERVICE_URL` | Flask client | Fallback when `MEDGEMMA_API_URL` is not set | Alternate name for the FastAPI base URL. |
-| `MEDGEMMA_API_KEY` | Flask client and FastAPI | Preferred over `AI_SERVICE_API_KEY`; no default secret | Shared key sent in the `x-api-key` header. Flask refuses requests if its key is blank. FastAPI checks a supplied key against its configured key when non-empty. |
+| `MEDGEMMA_API_KEY` | Flask client and FastAPI | Preferred over `AI_SERVICE_API_KEY`; no default secret | Shared key sent in the `x-api-key` header. Flask refuses requests if its key is blank. FastAPI rejects requests when its key is missing or does not match. |
 | `AI_SERVICE_API_KEY` | Flask client and FastAPI | Fallback when `MEDGEMMA_API_KEY` is not set | Alternate key variable name. Prefer setting `MEDGEMMA_API_KEY` consistently in both services. |
 | `OLLAMA_BASE_URL` | FastAPI | `http://127.0.0.1:11434` | Ollama API origin. Keep this local; do not expose port 11434 through the tunnel. |
 | `OLLAMA_MODEL` | FastAPI | `medgemma:4b` | Ollama model tag to check/use. |
 
 For local development, a simple example is `MEDGEMMA_API_KEY=local-dev-key-change-me` in **both** terminal environments. It is only a placeholder for local use; choose a private random value before exposing FastAPI through a tunnel. Never commit a real key or tunnel token. The Flask and FastAPI processes must receive compatible values. `MEDGEMMA_API_URL` and `MEDGEMMA_API_KEY` take priority if both names are set; an explicitly set but empty preferred variable will not automatically fall back.
 
-The repo's `.env.example` documents Flask settings such as `SECRET_KEY` and `PORT`, but `run.py` does not load that file itself. For the PowerShell procedure below, set environment variables in the terminal before starting the service. The Render Blueprint generates its own `SECRET_KEY`; no AI URL/key is present in `render.yaml`.
+The repo's `.env.example` documents Flask settings such as `SECRET_KEY` and `PORT`, but `run.py` does not load that file itself. For the PowerShell procedure below, set environment variables in the terminal before starting the service. The Render Blueprint generates its own `SECRET_KEY` and declares the FastAPI URL/key without values. Configure the Hugging Face variables in the Render dashboard for the hosted option.
 
 ### F. Run the complete application using two terminals
 
@@ -346,6 +357,7 @@ Thirteen cases were outside the top five. The repository contains the [evaluatio
 
 ```text
 backend/                 Flask app, routes, matcher, services, repositories
+huggingface_space/       Gradio ZeroGPU application and Space configuration
 ai_service/              FastAPI app, safety checks, ML inference, Ollama client
 data/                    Source and cleaned disease catalog files
 frontend/                HTML template, JavaScript, and CSS served by Flask
@@ -366,7 +378,7 @@ run.py                    Local Flask entry point; exports app for Gunicorn
 - `render.yaml` enables the in-process scheduler and configures one Gunicorn worker. Multiple app instances could run duplicate schedulers; production scaling requires a separate scheduler/job-claiming design.
 - SQLite is the default local database. On Render, the Blueprint mounts persistent storage at `instance` and points `DATABASE_PATH` there. The optional SQL index migration is not automatically applied.
 - The application has no user authentication/authorization. Routes that accept a `user_id` cannot prove ownership. Do not use this project with real private patient data without implementing identity/access controls, request protections, and operational backup/retention safeguards.
-- The AI API key protects the Flask-to-FastAPI call only when configured; it does not provide user authentication for the Flask application. Do not expose Ollama's port 11434 publicly.
+- The AI API key protects service-to-service requests; it does not provide user authentication for the Flask application. Do not expose Ollama's port 11434 publicly.
 - Chatbot responses are informational, can be incomplete or wrong, and are not diagnosis, treatment, or emergency care. Disease catalog content is not independently verified.
 
 ### Medical and privacy disclaimer
