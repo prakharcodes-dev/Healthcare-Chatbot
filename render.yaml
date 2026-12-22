@@ -18,3 +18,7 @@ services:
         value: /opt/render/project/src/instance/healthcare_chatbot.db
       - key: ENABLE_SCHEDULER
         value: "true"
+      - key: MEDGEMMA_API_URL
+        sync: false
+      - key: MEDGEMMA_API_KEY
+        sync: false
