@@ -28,6 +28,20 @@ The AI path is optional. If it is unavailable or not configured, the Flask respo
 - Optional MedGemma conversational responses through Hugging Face ZeroGPU or Ollama.
 - English, Hindi, Bengali, and Spanish localization for selected interface and safety-guide text. Disease records and symptom results remain in English.
 
+### MedVitals AI frontend
+
+The Flask-served workspace uses the existing frontend files.
+
+- `frontend/templates/index.html` contains the page template and section structure.
+- `frontend/static/css/style.css` contains the shared dark and light themes, dashboard styling, responsive navigation and form styles.
+- `frontend/static/js/main.js` contains navigation, API integration, dashboard interactions and the existing clinical workflows.
+
+The dashboard prioritizes recorded vital trends and upcoming reminders. It supports 7, 30 and 90-day views for blood pressure, temperature, weight and blood glucose. Blood pressure charts show systolic and diastolic readings when available. Empty views invite users to add a reading. Theme selection persists in the browser.
+
+The Medical Knowledge workspace supports alphabetical browsing, pagination, category filters and condition details. The Flask search endpoint accepts optional `offset`, `initial` and `sort=name` query parameters.
+
+The interface continues to use the existing symptom, profile, health-log, reminder and history endpoints. No frontend build step is required. AI availability depends on the configured provider. The workspace has no sign-in or patient ownership controls, so use only non-sensitive test data.
+
 Missing catalog details remain missing; the application does not generate causes or treatments to fill gaps. Consult a qualified healthcare professional for personal medical advice. In an emergency, contact the local emergency service.
 
 ### Technology

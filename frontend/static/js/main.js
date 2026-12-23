@@ -1488,7 +1488,7 @@ function initTheme() {
     const savedTheme = localStorage.getItem('theme');
     const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     
-    const theme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+    const theme = savedTheme || 'dark';
     setTheme(theme);
 }
 
@@ -2118,3 +2118,278 @@ const coreI18n = {
 
 Object.assign(i18n, window.medVitalsLanguageExtensions?.page || {});
 Object.assign(coreI18n, window.medVitalsLanguageExtensions?.core || {});
+
+;
+/* Shared workspace shell. Existing clinical workflows remain in main.js. */
+(() => {
+  const paths = {
+    pulse:'M2 12h4l3-8 5 16 3-8h5', home:'M3 10l9-7 9 7v10H3z M9 20v-7h6v7',
+    chat:'M4 4h16v12H9l-5 4z M8 9h8 M8 12h5',
+    book:'M3 5c4-2 7-1 9 1 2-2 5-3 9-1v14c-4-2-7-1-9 1-2-2-5-3-9-1z M12 6v14',
+    user:'M20 21v-2a7 7 0 0 0-14 0v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+    chart:'M3 19h18 M5 15l5-5 4 3 6-9', shield:'M12 2l9 4v6c0 5-5 9-9 10-4-1-9-5-9-10V6z M8 12l3 3 5-6',
+    clock:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 6v6l4 3',
+    history:'M3 11a9 9 0 1 1 3 8 M3 5v6h6 M12 7v5l4 3',
+    settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M10 2h4l1 3 3 1 3-1 2 4-2 3 1 3-2 4-3-1-3 3h-4l-1-3-3-1-3 1-2-4 2-3-1-3 2-4 3 1z',
+    search:'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M14 14l7 7',
+    bell:'M18 9a6 6 0 0 0-12 0c0 6-3 8-3 9h18c0-1-3-3-3-9 M10 21h4',
+    sun:'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',
+    layers:'M12 3l10 5-10 5L2 8z M2 12l10 5 10-5 M2 16l10 5 10-5',
+    menu:'M3 6h18 M3 12h18 M3 18h18', arrow:'M4 12h15 M14 7l5 5-5 5',
+    calendar:'M4 5h16v16H4z M4 9h16 M8 2v5 M16 2v5',
+    spark:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z'
+  };
+  const icon = name => `<svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name] || paths.pulse}"/></svg>`;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const nav = [
+    ['dashboard','home','Dashboard'],['chat','chat','Symptom Checker'],['knowledge','book','Medical Knowledge'],
+    ['profile','user','Patient Medical Profile'],['trends','chart','Health Trends'],['safety','shield','Health & Safety'],
+    ['reminders','clock','Set Reminders'],['history','history','Chat History'],['settings','settings','Settings']
+  ];
+  const sidebar = document.querySelector('.sidebar');
+  const navButton = ([id,ic,label]) => `<button type="button" class="menu-item" data-section="${id}" title="${label}">${icon(ic)}<span class="nav-name">${label}</span></button>`;
+  sidebar.innerHTML = `<div class="workspace-brand"><span class="brand-mark">${icon('pulse')}</span><div class="brand-copy"><strong>MedVitals <em>AI</em></strong><small>Your Health, Our Priority</small></div></div>
+    <nav class="sidebar-menu" aria-label="Main navigation"><p class="nav-group-label">WORKSPACE</p>${nav.slice(0,6).map(navButton).join('')}<p class="nav-group-label">TOOLS</p>${nav.slice(6,8).map(navButton).join('')}</nav>
+    <div class="sidebar-footer"><div class="side-connection"><span class="status-dot"></span><span class="nav-name" id="sideStatus">Checking connection</span></div>${navButton(nav[8])}
+    <button class="workspace-user" type="button" data-section="profile"><span class="user-mark">${icon('user')}</span><span class="nav-name"><strong>Local workspace</strong><small>Personal health record</small></span></button></div>`;
+  const header = document.querySelector('.app-header');
+  const language = document.getElementById('languagePicker').outerHTML;
+  header.innerHTML = `<div class="workspace-crumb"><button id="toggleLeftSidebarBtn" class="tool-button" type="button" aria-label="Toggle navigation">${icon('menu')}</button><span class="crumb-root">Workspace</span><span class="crumb-divider">/</span><strong id="crumbName">Dashboard</strong></div>
+    <div class="workspace-tools"><form class="global-search" id="globalSearchForm">${icon('search')}<input id="globalSearch" aria-label="Search medical knowledge" placeholder="Search medical knowledge"><button type="submit" aria-label="Search">↵</button></form>
+    <div class="language-control">${language}</div><button id="notificationShortcut" class="tool-button" title="Reminders" aria-label="Open reminders">${icon('bell')}</button>
+    <button id="themeToggleBtn" class="tool-button" title="Toggle theme"><i class="fa-solid fa-sun"></i></button><button id="settingsShortcut" class="tool-button" title="Settings" aria-label="Open settings">${icon('settings')}</button></div>
+    <div class="legacy-heading" hidden><h1 id="mainTitle"></h1><p id="mainSubtitle"></p><span id="connectionStatus"></span></div>`;
+  const legacySwitch = switchSection;
+  const dashboard = document.getElementById('sectionDashboard');
+  const workspace = document.getElementById('sectionWorkspace');
+  let current = 'dashboard', range = 7, metric = 'blood_pressure', tipIndex = 0;
+  const metrics = {blood_pressure:'Blood pressure', temperature:'Temperature', weight:'Weight', blood_glucose:'Blood glucose'};
+  const tips = [
+    ['Prepare for a visit','Bring a list of your medications and questions to your next appointment.'],
+    ['Track consistently','Record readings under similar conditions to help make changes easier to review.'],
+    ['Know when to seek help','For severe or rapidly worsening symptoms, seek urgent medical care.']
+  ];
+  async function json(url, options) {
+    const res = await fetch(url, options);
+    if (!res.ok) throw new Error('Service unavailable');
+    return res.json();
+  }
+  const go = (id) => {
+    current = id;
+    document.getElementById('crumbName').textContent = nav.find(n => n[0] === id)?.[2] || 'Analytics';
+    document.querySelector('.app-container').classList.remove('mobile-nav-open');
+    if (!['dashboard','reminders','history','settings'].includes(id)) {
+      legacySwitch(id);
+      if(id==='trends') { renderTrendFocus(); loadChart(); }
+    } else {
+      document.querySelectorAll('.app-section').forEach(el => el.style.display = 'none');
+      closeRightDrawer();
+      state.activeSection = id;
+      if (id === 'dashboard') { dashboard.style.display = 'block'; renderDashboard(); }
+      else { workspace.style.display = 'block'; renderWorkspace(id); }
+    }
+    document.querySelectorAll('.menu-item[data-section]').forEach(el => {
+      const active = el.dataset.section === id;
+      el.classList.toggle('active', active);
+      if (active) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current');
+    });
+    window.scrollTo(0,0);
+  };
+  switchSection = go;
+  function renderDashboard() {
+    dashboard.innerHTML = `<div class="page-heading"><div><div class="eyebrow">PERSONAL HEALTH WORKSPACE</div><h1>Dashboard</h1><p>Your health at a glance.</p></div><span class="date-label">${icon('calendar')}${esc(new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}))}</span></div>
+    <div class="welcome-banner"><div class="welcome-copy"><div class="eyebrow">MEDVITALS AI</div><h2>Welcome to your health workspace</h2><p>Your health matters. Let’s take care of it together.</p>
+    <div class="hero-actions"><button class="ws-primary" data-go="chat">${icon('pulse')} Check Symptoms</button><button class="ws-secondary" data-go="knowledge">Explore Medical Knowledge ${icon('arrow')}</button></div></div>
+    <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 240 160" fill="none"><defs><linearGradient id="artGrad" x2="1" y2="1"><stop stop-color="#18d5df"/><stop offset="1" stop-color="#3985ff"/></linearGradient></defs>
+    <g stroke="currentColor" opacity=".22"><ellipse cx="120" cy="80" rx="95" ry="57"/><ellipse cx="120" cy="80" rx="75" ry="45"/><ellipse cx="120" cy="80" rx="53" ry="33"/><path d="M25 80h190M120 18v124"/></g>
+    <path d="M120 121S65 92 65 61c0-26 34-33 55-9 21-24 55-17 55 9 0 31-55 60-55 60z" fill="#0b4058" stroke="url(#artGrad)" stroke-width="2.5"/>
+    <path d="M70 82h27l9-19 14 39 12-29 7 9h32" stroke="#42e1eb" stroke-width="3" stroke-linejoin="round"/><circle cx="206" cy="53" r="3" fill="#34cfdd"/><circle cx="38" cy="103" r="3" fill="#34cfdd"/></svg></div></div>
+    <div class="section-heading"><h2>Workspace overview</h2></div><div class="metric-grid">
+    ${[['book','Medical Conditions','Conditions in library','statConditions'],['layers','Medical Categories','Available categories','statCategories'],['pulse','Vital Types','Available for tracking','statVitals'],['shield','System Status','Backend connection','statStatus']].map(([ic,t,d,id],i)=>`<article class="ws-card metric-card tone-${i}"><span class="ws-icon">${icon(ic)}</span><div><span class="metric-label">${t}</span><strong id="${id}">—</strong><small>${d}</small></div></article>`).join('')}</div>
+    <div class="section-heading"><h2>Quick access</h2></div><div class="quick-grid">
+    ${[['chat','chat','AI Symptom Checker','Describe symptoms and get informational guidance.'],['knowledge','book','Medical Knowledge','Explore conditions in the medical library.'],['trends','chart','Health Trend Tracker','Record vitals and review your history.'],['safety','shield','Health & Safety','Explore preventive health guidance.']].map(([id,ic,t,d],i)=>`<button class="ws-card quick-card tone-${i}" data-go="${id}"><span class="ws-icon">${icon(ic)}</span><strong>${t}</strong><small>${d}</small><span class="card-link">Open workspace ${icon('arrow')}</span></button>`).join('')}</div>
+    <div class="dashboard-lower"><article class="ws-card analytics-card"><div class="panel-title"><div><div class="eyebrow">VITALS</div><h2>Health overview</h2></div><button class="text-action" data-go="trends">View trends ${icon('arrow')}</button></div>
+    <div class="chart-controls"><select id="dashMetric" aria-label="Vital type">${Object.entries(metrics).map(([k,v])=>`<option value="${k}" ${k===metric?'selected':''}>${v}</option>`).join('')}</select><div class="range-buttons">${[7,30,90].map(n=>`<button data-range="${n}" class="${range===n?'selected':''}">${n} Days</button>`).join('')}</div></div><div id="dashChart" class="chart-area" aria-live="polite">Loading readings…</div></article>
+    <article class="ws-card activity-card"><div class="panel-title"><h2>Recent activity</h2><button class="text-action" data-go="history">View all</button></div><div id="dashActivity">Loading activity…</div></article>
+    <article class="ws-card reminder-panel"><div class="panel-title"><h2>Upcoming reminders</h2><button class="text-action" data-go="reminders">Manage</button></div><div id="dashReminders">Loading reminders…</div></article>
+    <article class="ws-card tip-panel"><div class="panel-title"><h2>Health tips</h2><div class="tip-controls"><button data-tip="-1" aria-label="Previous tip">‹</button><button data-tip="1" aria-label="Next tip">›</button></div></div><div id="dashTip"></div></article></div>`;
+    // Put the most useful daily information above the library statistics.
+    const lower = dashboard.querySelector('.dashboard-lower');
+    const analytics = lower.querySelector('.analytics-card');
+    const reminders = lower.querySelector('.reminder-panel');
+    const focus = document.createElement('div');
+    focus.className = 'focus-grid';
+    const next = document.createElement('article');
+    next.className = 'ws-card next-steps';
+    next.innerHTML = `<div class="panel-title"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>Next steps</h2></div></div>
+      <div class="next-step"><span class="ws-icon">${icon('clock')}</span><div><strong>Upcoming reminders</strong><div id="nextReminders" aria-live="polite"></div><button class="text-action" data-go="reminders">View reminders ${icon('arrow')}</button></div></div>
+      <div class="next-step"><span class="ws-icon">${icon('pulse')}</span><div><strong>Record a reading</strong><p>Keep your health log up to date.</p><button class="text-action" data-go="trends">Open tracker ${icon('arrow')}</button></div></div>
+      <div class="next-step"><span class="ws-icon">${icon('chat')}</span><div><strong>Symptom guidance</strong><p>Describe symptoms for informational guidance.</p><button class="text-action" data-go="chat">Open checker ${icon('arrow')}</button></div></div>`;
+    const reminderData = reminders.querySelector('#dashReminders');
+    next.querySelector('#nextReminders').replaceWith(reminderData);
+    reminders.remove();
+    dashboard.querySelector('.welcome-banner').after(focus);
+    focus.append(analytics, next);
+    analytics.querySelector('h2').textContent = 'Vital trends';
+    const select = analytics.querySelector('#dashMetric');
+    const tabs = document.createElement('div');
+    tabs.className = 'metric-tabs';
+    tabs.setAttribute('aria-label','Vital type');
+    tabs.innerHTML = Object.entries(metrics).map(([key,label])=>`<button data-metric="${key}" class="${key===metric?'selected':''}" aria-pressed="${key===metric}">${label}</button>`).join('');
+    select.replaceWith(tabs);
+    dashboard.querySelector('.welcome-copy h2').textContent = 'Welcome to your workspace';
+    dashboard.querySelector('.welcome-copy p').textContent = 'Review your latest readings and upcoming tasks.';
+    dashboard.querySelector('.welcome-copy .ws-secondary').outerHTML = `<button class="ws-secondary" data-add-reading>Add Reading ${icon('arrow')}</button>`;
+    renderTip(); loadDashboardData();
+  }
+  function renderTip() {
+    const el = document.getElementById('dashTip');
+    if (el) el.innerHTML = `<div class="tip-content">${icon('spark')}<div><strong>${tips[tipIndex][0]}</strong><p>${tips[tipIndex][1]}</p></div></div>`;
+  }
+  function renderTrendFocus() {
+    let panel=document.getElementById('trendFocus');
+    if(!panel){
+      panel=document.createElement('article');
+      panel.id='trendFocus'; panel.className='ws-card trend-focus';
+      document.querySelector('#sectionTrends .trends-container').prepend(panel);
+    }
+    panel.innerHTML=`<div class="panel-title"><div><div class="eyebrow">VITALS</div><h2>Reading trends</h2></div></div>
+      <div class="chart-controls"><div class="metric-tabs" aria-label="Vital type">${Object.entries(metrics).map(([k,v])=>`<button data-metric="${k}" class="${metric===k?'selected':''}" aria-pressed="${metric===k}">${v}</button>`).join('')}</div>
+      <div class="range-buttons">${[7,30,90].map(n=>`<button data-range="${n}" class="${range===n?'selected':''}" aria-pressed="${range===n}">${n} Days</button>`).join('')}</div></div>
+      <div id="trendFocusChart" class="chart-area" aria-live="polite">Loading readings…</div>`;
+  }
+  async function loadChart() {
+    const el = document.getElementById(current==='trends'?'trendFocusChart':'dashChart'); if (!el) return;
+    el.textContent = 'Loading readings…';
+    const selected = metric, days = range;
+    try {
+      const data = await json(`/api/health-trends/user/${state.userId}?metric_type=${selected}&limit=500`);
+      if (!el.isConnected || selected!==metric || days!==range) return;
+      const dateOf = r => new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(r.timestamp) ? r.timestamp : r.timestamp+'Z');
+      const rows = (data.logs || []).filter(r => dateOf(r).getTime() >= Date.now()-days*86400000).reverse();
+      if (!rows.length) { el.innerHTML = `<div class="empty-visual">${icon('chart')}</div><strong>${data.logs?.length?'No readings in this period.':'No readings recorded yet.'}</strong><p>${data.logs?.length?'Choose a longer period or add a reading.':'Add a vital reading to start tracking your health.'}</p><button class="ws-secondary" data-add-reading>Add Reading ${icon('arrow')}</button>`; return; }
+      const unit=rows.at(-1).unit;
+      const compatible=rows.filter(r=>r.unit===unit);
+      const vals=compatible.map(r=>Number(r.value_primary));
+      const secondary=selected==='blood_pressure' && compatible.every(r=>r.value_secondary!=null);
+      const all=secondary?vals.concat(compatible.map(r=>Number(r.value_secondary))):vals;
+      const low=Math.min(...all), high=Math.max(...all), pad=Math.max((high-low)*.12,0.5);
+      const lo=low-pad, hi=high+pad, start=dateOf(compatible[0]).getTime(), end=dateOf(compatible.at(-1)).getTime();
+      const point=(v,i)=>[48+(dateOf(compatible[i]).getTime()-start)/Math.max(1,end-start)*510,130-(v-lo)/(hi-lo)*112];
+      const points=vals.map(point);
+      const line=ps=>ps.map(p=>p.join(',')).join(' ');
+      const plot=(ps,color,values)=>`<polyline points="${line(ps)}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>`+
+        ps.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="${color}" tabindex="0"><title>${esc(values[i])} ${esc(unit)} · ${esc(dateOf(compatible[i]).toLocaleString())}</title></circle>`).join('');
+      const ticks=[0,1,2].map(i=>{const y=18+i*56;return `<path d="M48 ${y}h510" stroke="var(--ws-border)" stroke-dasharray="4 5"/><text x="40" y="${y+4}" text-anchor="end" fill="var(--ws-muted)" font-size="11">${esc((hi-(hi-lo)*i/2).toFixed(1))}</text>`;}).join('');
+      const secondValues=secondary?compatible.map(r=>Number(r.value_secondary)):[];
+      el.innerHTML = `<div class="chart-legend"><span class="status-dot"></span>${metrics[selected]} · ${esc(unit)} ${secondary?' · Systolic':''} ${secondary?'<span class="legend-secondary"></span> Diastolic':''}</div>
+      <svg class="data-chart" viewBox="0 0 580 158" role="img" aria-label="Recorded ${metrics[selected]} readings">
+      ${ticks}<polygon points="48,130 ${line(points)} ${points.at(-1)[0]},130" fill="var(--ws-accent)" opacity=".1"/>
+      ${plot(points,'var(--ws-accent)',vals)}${secondary?plot(secondValues.map(point),'#8b91ef',secondValues):''}
+      <text x="48" y="152" fill="var(--ws-muted)" font-size="11">${esc(dateOf(compatible[0]).toLocaleDateString())}</text><text x="558" y="152" text-anchor="end" fill="var(--ws-muted)" font-size="11">${esc(dateOf(compatible.at(-1)).toLocaleDateString())}</text></svg>
+      ${compatible.length!==rows.length?'<p>Showing readings in the latest unit.</p>':''}`;
+    } catch (_) { el.textContent = 'Unable to load readings. Please try again later.'; }
+  }
+  async function loadDashboardData() {
+    json('/health').then(d => {
+      document.getElementById('statConditions').textContent = d.disease_count.toLocaleString();
+      document.getElementById('statCategories').textContent = d.category_count.toLocaleString();
+      document.getElementById('statStatus').textContent = d.status==='running'?'Connected':'Unavailable';
+      document.getElementById('sideStatus').textContent = d.status==='running'?'Backend connected':'Backend unavailable';
+      document.getElementById('statVitals').textContent = Object.keys(metrics).length;
+    }).catch(()=>{ const s=document.getElementById('statStatus'); if(s) s.textContent='Offline'; document.getElementById('sideStatus').textContent='Backend offline'; });
+    loadChart();
+    json(`/api/history/user/${state.userId}?limit=4`).then(d=>{
+      const el=document.getElementById('dashActivity'); if(!el) return;
+      const sessions=(d.history||[]).filter(s=>s.messages?.length);
+      el.innerHTML = sessions.length ? sessions.map(s=>`<div class="record-row">${icon('chat')}<div><strong>Symptom conversation</strong><small>${esc(new Date(s.start_time).toLocaleString())}</small></div></div>`).join('') : empty('history','No recent activity','Your conversations will appear here.');
+    }).catch(()=>{const el=document.getElementById('dashActivity'); if(el) el.textContent='Activity unavailable.'});
+    json(`/api/reminders/active?user_id=${state.userId}`).then(d=>{
+      const el=document.getElementById('dashReminders'); if(!el) return;
+      el.innerHTML=(d.reminders||[]).length ? d.reminders.slice(0,3).map(r=>`<div class="record-row">${icon('clock')}<div><strong>${esc(r.title)}</strong><small>${esc(new Date(r.scheduled_time).toLocaleString())} · Pending</small></div></div>`).join('') : empty('clock','No upcoming reminders','Create a reminder to keep track of medication.')+`<button class="text-action" data-go="reminders">Create Reminder ${icon('arrow')}</button>`;
+    }).catch(()=>{const el=document.getElementById('dashReminders'); if(el) el.textContent='Reminders unavailable.'});
+  }
+  function empty(ic,title,desc) {return `<div class="small-empty">${icon(ic)}<strong>${title}</strong><p>${desc}</p></div>`;}
+  async function renderWorkspace(id) {
+    const title=nav.find(n=>n[0]===id)[2];
+    workspace.innerHTML=`<div class="page-heading"><div><div class="eyebrow">WORKSPACE TOOLS</div><h1>${title}</h1></div></div><div class="ws-card workspace-content" id="workspaceContent">Loading…</div>`;
+    const el=document.getElementById('workspaceContent');
+    if(id==='settings') {
+      el.innerHTML=`<h2>Appearance & preferences</h2><p>Choose your workspace theme.</p><div class="range-buttons"><button data-theme-choice="dark">Dark</button><button data-theme-choice="light">Light</button></div><p>Interface language</p><select id="settingsLanguage">${Array.from(document.getElementById('languagePicker').options).map(o=>`<option value="${o.value}" ${o.selected?'selected':''}>${esc(o.text)}</option>`).join('')}</select><p>Browser reminder notifications</p><button class="ws-secondary" id="permissionBtn">Enable notifications</button>`;
+      el.querySelector('#settingsLanguage').onchange=e=>{const p=document.getElementById('languagePicker');p.value=e.target.value;p.dispatchEvent(new Event('change'));};
+      el.querySelector('#permissionBtn').onclick=requestNotificationPermission;
+    } else if(id==='reminders') {
+      el.innerHTML=`<div class="panel-title"><h2>Upcoming reminders</h2><button class="ws-primary" id="createReminder">Create Reminder</button></div><div id="reminderRecords">Loading…</div>`;
+      el.querySelector('#createReminder').onclick=showAddReminderModal;
+      try { const d=await json(`/api/reminders/active?user_id=${state.userId}`); el.querySelector('#reminderRecords').innerHTML=(d.reminders||[]).map(r=>`<div class="record-row">${icon('clock')}<div><strong>${esc(r.title)}</strong><small>${esc(new Date(r.scheduled_time).toLocaleString())} · Pending</small></div></div>`).join('')||empty('clock','No upcoming reminders','Create a medication reminder to get started.'); } catch(_){el.querySelector('#reminderRecords').textContent='Unable to load reminders.';}
+    } else {
+      try {const d=await json(`/api/history/user/${state.userId}`); el.innerHTML=(d.history||[]).map(s=>`<button class="history-row" data-session="${esc(s.session_id)}">${icon('chat')}<span><strong>Health conversation</strong><small>${esc(new Date(s.start_time).toLocaleString())} · ${s.messages.length} messages</small></span>${icon('arrow')}</button>`).join('')||empty('history','No conversations yet','Start a symptom check to create a conversation.');} catch(_){el.textContent='Unable to load conversation history.';}
+    }
+  }
+  document.addEventListener('click',e=>{
+    if(e.target.closest('[data-add-reading]')){
+      go('trends');
+      const select=document.getElementById('metricTypeSelect');
+      if(select){select.value=metric;select.dispatchEvent(new Event('change'));select.focus();select.scrollIntoView({block:'center',behavior:'smooth'});}
+      return;
+    }
+    const b=e.target.closest('[data-go],[data-range],[data-metric],[data-tip],[data-theme-choice],[data-session],.workspace-user');
+    if (!b) return;
+    if(b.dataset.go) go(b.dataset.go);
+    if(b.classList.contains('workspace-user')) go('profile');
+    if(b.dataset.range){range=Number(b.dataset.range);document.querySelectorAll('[data-range]').forEach(x=>{const active=Number(x.dataset.range)===range;x.classList.toggle('selected',active);x.setAttribute('aria-pressed',String(active));});loadChart();}
+    if(b.dataset.metric){metric=b.dataset.metric;document.querySelectorAll('[data-metric]').forEach(x=>{const active=x.dataset.metric===metric;x.classList.toggle('selected',active);x.setAttribute('aria-pressed',String(active));});loadChart();}
+    if(b.dataset.tip){tipIndex=(tipIndex+Number(b.dataset.tip)+tips.length)%tips.length;renderTip();}
+    if(b.dataset.themeChoice) setTheme(b.dataset.themeChoice);
+    if(b.dataset.session){viewHistory().then(()=>loadSessionArchive(b.dataset.session));}
+  });
+  document.addEventListener('change',e=>{if(e.target.id==='dashMetric'){metric=e.target.value;loadChart();}});
+  document.getElementById('globalSearchForm').onsubmit=e=>{e.preventDefault(); const q=document.getElementById('globalSearch').value.trim(); if(!q)return;go('knowledge');document.getElementById('knowledgeSearchInput').value=q;loadMedicalKnowledge(q);};
+  document.getElementById('notificationShortcut').onclick=()=>go('reminders');
+  document.getElementById('settingsShortcut').onclick=()=>go('settings');
+  document.getElementById('toggleLeftSidebarBtn').addEventListener('click',e=>{
+    if(matchMedia('(max-width: 800px)').matches){e.stopImmediatePropagation();document.querySelector('.app-container').classList.toggle('mobile-nav-open');}
+  },true);
+  document.addEventListener('click',e=>{
+    const shell=document.querySelector('.app-container');
+    if(shell.classList.contains('mobile-nav-open') && !e.target.closest('.sidebar,#toggleLeftSidebarBtn')) shell.classList.remove('mobile-nav-open');
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.app-container').classList.remove('mobile-nav-open');});
+  // Compact library cards open the existing full medical detail view.
+  let libraryPage=0, initial='', libraryRequest=0;
+  const knowledge=document.querySelector('.knowledge-container');
+  const browse=document.createElement('div');
+  browse.className='library-browse';
+  browse.innerHTML=`<label>Browse alphabetically <select id="libraryInitial"><option value="">All letters</option>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<option>${c}</option>`).join('')}</select></label><div class="library-pages"><button id="libraryPrev" class="ws-secondary">Previous</button><button id="libraryNext" class="ws-secondary">Next</button></div>`;
+  knowledge.querySelector('.knowledge-search-bar').after(browse);
+  loadMedicalKnowledge = async (query='',category='') => {
+    const request=++libraryRequest, container=document.getElementById('knowledgeResults');
+    const meta=document.getElementById('knowledgeResultsMeta');
+    container.textContent='Loading medical knowledge…';
+    const params=new URLSearchParams({offset:String(libraryPage*24),sort:'name',initial});
+    try {
+      const d=await json('/api/knowledge/search?'+params,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query,category,limit:24})});
+      if(request!==libraryRequest)return;
+      meta.textContent=d.total ? `Showing ${libraryPage*24+1}–${Math.min(libraryPage*24+24,d.total)} of ${d.total} conditions` : 'No matching conditions found.';
+      container.innerHTML=(d.results||[]).map(r=>`<button type="button" class="ws-card library-card" data-disease="${esc(encodeURIComponent(r.disease))}">
+        <span class="library-card-top"><span class="ws-icon">${icon('book')}</span><span class="library-category">${esc(r.category)}</span></span>
+        <strong>${esc(r.disease)}</strong><span class="library-symptoms">${esc((Array.isArray(r.symptoms)?r.symptoms.join(', '):r.symptoms)||'Symptom information unavailable')}</span>
+        <span class="card-link">View condition ${icon('arrow')}</span></button>`).join('')||empty('search','No matching conditions','Try another search or category.');
+      document.getElementById('libraryPrev').disabled=libraryPage===0;
+      document.getElementById('libraryNext').disabled=(libraryPage+1)*24>=d.total;
+    } catch(_) {if(request===libraryRequest)container.textContent='Unable to load medical knowledge. Please try again.';}
+  };
+  const reloadLibrary=()=>loadMedicalKnowledge(document.getElementById('knowledgeSearchInput').value.trim(),state.activeCategory||'');
+  document.getElementById('libraryInitial').onchange=e=>{initial=e.target.value;libraryPage=0;reloadLibrary();};
+  document.getElementById('libraryPrev').onclick=()=>{libraryPage=Math.max(0,libraryPage-1);reloadLibrary();};
+  document.getElementById('libraryNext').onclick=()=>{libraryPage++;reloadLibrary();};
+  document.getElementById('knowledgeSearchInput').addEventListener('input',()=>{libraryPage=0;});
+  document.getElementById('knowledgeCategoryPills').addEventListener('click',()=>{libraryPage=0;});
+  document.addEventListener('click',e=>{const card=e.target.closest('[data-disease]');if(card)openDiseaseDetailModal(card.dataset.disease);});
+  const welcome=document.querySelector('#sectionChat .welcome-hero-card');
+  welcome.innerHTML=`<div class="chat-intro"><span class="ws-icon">${icon('chat')}</span><div><div class="eyebrow">AI WORKSPACE</div><h2>Symptom Checker</h2><p>Describe what you’re experiencing to receive informational guidance.</p></div></div>
+    <div class="chat-examples"><strong>Example descriptions</strong><div>${['Fever and headache','Cough and sore throat','Stomach pain and nausea'].map(s=>`<button class="ws-secondary" data-example="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+    <div class="chat-safety">This tool cannot diagnose conditions. For severe or urgent symptoms, contact local emergency services.</div>`;
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-example]');if(b){const input=document.getElementById('userInput');input.value=b.dataset.example;input.focus();}});
+  document.addEventListener('DOMContentLoaded',()=>go('dashboard'));
+})();

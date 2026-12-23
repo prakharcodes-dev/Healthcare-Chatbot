@@ -595,6 +595,13 @@ def search_medical_knowledge():
 
         
         diseases = get_services(current_app._get_current_object()).diseases
+        # Optional browsing controls keep the original search contract unchanged.
+        offset = max(0, request.args.get('offset', 0, type=int) or 0)
+        initial = request.args.get('initial', '').strip().casefold()[:1]
+        if initial:
+            diseases = [d for d in diseases if d['disease'].casefold().startswith(initial)]
+        if request.args.get('sort') == 'name':
+            diseases = sorted(diseases, key=lambda d: d['disease'].casefold())
 
         def response_record(disease):
             # Provenance and per-mention audit structures remain in the
@@ -605,14 +612,14 @@ def search_medical_knowledge():
             }
         
         if not query and not category:
-            return jsonify({'results': [response_record(d) for d in diseases[:limit]], 'total': len(diseases)})
+            return jsonify({'results': [response_record(d) for d in diseases[offset:offset+limit]], 'total': len(diseases)})
             
         filtered = diseases
         if category:
             filtered = [d for d in filtered if category in d.get('category', '').lower()]
             
         if not query:
-            return jsonify({'results': [response_record(d) for d in filtered[:limit]], 'total': len(filtered)})
+            return jsonify({'results': [response_record(d) for d in filtered[offset:offset+limit]], 'total': len(filtered)})
             
         results = []
         query_lower = query.lower()
@@ -649,7 +656,7 @@ def search_medical_knowledge():
                     results.append((all_names[fm[0]], fm[1]))
                     
         results.sort(key=lambda x: x[1], reverse=True)
-        final_list = [response_record(r[0]) for r in results[:limit]]
+        final_list = [response_record(r[0]) for r in results[offset:offset+limit]]
         
         return jsonify({'results': final_list, 'total': len(results), 'query': query})
     except Exception:
